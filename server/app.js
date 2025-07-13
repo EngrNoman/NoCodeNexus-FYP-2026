@@ -4,6 +4,8 @@ const dotenv = require("dotenv");
 const authRoutes = require("./routes/authRoutes");
 const fileRoutes = require("./routes/fileRoutes");
 
+const multer = require('multer');
+
 dotenv.config();
 
 const app = express();
@@ -23,3 +25,15 @@ mongoose.connect(process.env.MONGO_URI)
   })
   .catch((err) => console.error(err));
 ``
+
+
+
+// Multer error handling
+app.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    return res.status(400).json({ message: err.message });
+  } else if (err) {
+    return res.status(400).json({ message: err.message });
+  }
+  next();
+});

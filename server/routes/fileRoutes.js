@@ -1,19 +1,13 @@
 const express = require("express");
 const router = express.Router();
-const multer = require("multer");
 const { uploadFile, processFile } = require("../controllers/fileController");
 const auth = require("../middleware/authMiddleware");
+const upload = require("../middleware/fileFilter");
 
-const storage = multer.diskStorage({
-  destination: "uploads/",
-  filename: (req, file, cb) => {
-    cb(null, Date.now() + "-" + file.originalname);
-  }
-});
-
-const upload = multer({ storage });
-
+// ✅ Upload must be authenticated, CSV/Excel only, max 100MB
 router.post("/upload", auth, upload.single("dataset"), uploadFile);
+
+// ✅ Processing also needs to be authenticated
 router.post("/process", auth, processFile);
 
 module.exports = router;

@@ -1,11 +1,8 @@
 const { runPython } = require("../utils/runPython");
 const path = require("path");
+const File = require('../models/File');
 
-exports.uploadFile = (req, res) => {
-  const file = req.file;
-  if (!file) return res.status(400).json({ message: "No file uploaded" });
-  res.status(200).json({ filePath: file.path });
-};
+
 
 exports.processFile = async (req, res) => {
   const { filePath, action } = req.body;
@@ -17,5 +14,30 @@ exports.processFile = async (req, res) => {
     res.status(200).json({ result: output });
   } catch (err) {
     res.status(500).json({ message: "Error processing file", error: err.message });
+  }
+};
+
+
+exports.uploadFile = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: 'No file uploaded' });
+    }
+
+    const newFile = await File.create({
+      user: req.user.id,                    // From auth middleware
+      filename: req.file.filename,
+      mimetype: req.file.mimetype,
+      size: req.file.size,
+      path: req.file.path
+    });
+
+    res.status(201).json({
+      message: 'File uploaded and metadata saved ✅',
+      file: newFile
+    });
+  } catch (err) {
+    console.error('Upload error:', err.message);
+    res.status(500).json({ message: 'Server error during file upload' });
   }
 };
