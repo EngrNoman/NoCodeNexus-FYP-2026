@@ -1,5 +1,5 @@
 const { spawn } = require("child_process");
-const File = require("../models/File");
+const File = require("../../models/File");
 
 exports.handleAutoDatatypes = async (req, res) => {
   try {
@@ -10,7 +10,7 @@ exports.handleAutoDatatypes = async (req, res) => {
       return res.status(400).json({ success: false, message: "No uploaded file found." });
     }
 
-    const py = spawn("python", ["python/handle_datatypes_auto.py", fileRecord.path]);
+    const py = spawn("python", ["python/dataCleaning/handle_datatypes_auto.py", fileRecord.path]);
 
     let output = "";
     py.stdout.on("data", (data) => (output += data.toString()));
@@ -40,7 +40,7 @@ exports.handleManualDatatypes = async (req, res) => {
 
     const { columns } = req.body; // expected format: [{ column: "age", dtype: "int" }, ...]
 
-    const py = spawn("python", ["python/handle_datatypes_manual.py", fileRecord.path, JSON.stringify(columns)]);
+    const py = spawn("python", ["python/dataCleaning/handle_datatypes_manual.py", fileRecord.path, JSON.stringify(columns)]);
 
     let output = "";
     py.stdout.on("data", (data) => (output += data.toString()));

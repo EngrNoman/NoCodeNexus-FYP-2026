@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const csv = require('csv-parser'); // install this npm package
-const File = require('../models/File');
+const File = require('../../models/File');
 
 
 exports.getColumnNames = async (req, res) => {
@@ -11,7 +11,7 @@ exports.getColumnNames = async (req, res) => {
     const file = await File.findOne({ user: userId }).sort({ uploadDate: -1 });
     if (!file) return res.status(404).json({ success: false, message: 'File not found' });
 
-    const filePath = path.join(__dirname, '..', file.path);
+    const filePath = path.join(__dirname, '../..', file.path);
     const columns = [];
 
     fs.createReadStream(filePath)

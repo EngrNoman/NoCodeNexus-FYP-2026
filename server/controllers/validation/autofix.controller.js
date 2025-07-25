@@ -1,8 +1,8 @@
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
-const FileModel = require('../models/File');
-const File = require('../models/File'); // ✅ Correct path & capitalization
+// const FileModel = require('../models/File');
+const File = require('../../models/File'); // ✅ Correct path & capitalization
 
 exports.autoFixAndRunSummary = async (req, res) => {
   try {
@@ -13,7 +13,7 @@ exports.autoFixAndRunSummary = async (req, res) => {
       return res.status(400).json({ success: false, message: 'No file to auto-fix' });
     }
 
-    const fix = spawn('python', ['python/auto_validate.py', latestFile.path]);
+    const fix = spawn('python', ['python/validation/auto_validate.py', latestFile.path]);
     let fixData = '';
     fix.stdout.on('data', chunk => { fixData += chunk.toString(); });
     fix.stderr.on('data', err => console.error('Auto-fix error:', err.toString()));

@@ -1,8 +1,8 @@
-const File = require('../models/File'); // ✅ Correct path & capitalization
+const File = require('../../models/File'); // ✅ Correct path & capitalization
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
-const FileModel = require('../models/File');
+// const FileModel = require('../../models/File');
 exports.runSummary = async (req, res) => {
   try {
     const latestFile = await File.findOne({ user: req.user.id, status: 'validated' })
@@ -12,7 +12,7 @@ exports.runSummary = async (req, res) => {
       return res.status(400).json({ success: false, message: 'No validated file found' });
     }
 
-    const py = spawn('python', ['python/summary_dataset.py', latestFile.path]);
+    const py = spawn('python', ['python/summary/summary_dataset.py', latestFile.path]);
 
     let data = '';
     py.stdout.on('data', chunk => { data += chunk.toString(); });

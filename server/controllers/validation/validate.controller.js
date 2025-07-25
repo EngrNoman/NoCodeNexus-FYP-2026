@@ -1,4 +1,4 @@
-const File = require('../models/File');
+const File = require('../../models/File');
 const { spawn } = require('child_process');
 
 exports.validateFile = async (req, res) => {
@@ -7,6 +7,7 @@ exports.validateFile = async (req, res) => {
   }
 
   try {
+
     const filePath = req.file.path;
 
     // Save file metadata
@@ -19,7 +20,7 @@ exports.validateFile = async (req, res) => {
       status: 'uploaded'
     });
 
-    const py = spawn('python', ['python/validate_dataset.py', filePath]);
+    const py = spawn('python', ['python/validation/validate_dataset.py', filePath]);
 
     let data = '';
     py.stdout.on('data', chunk => { data += chunk.toString(); });

@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const dotenv = require("dotenv");
 const authRoutes = require("./routes/authRoutes");
 const fileRoutes = require("./routes/fileRoutes");
+const data_cleanRoutes = require("./routes/dataCleaningRoutes");
 
 const multer = require('multer');
 
@@ -14,7 +15,7 @@ app.use(express.json());
 // Routes
 app.use("/api/auth", authRoutes);
 app.use('/api/files', fileRoutes);
-
+app.use('/api/data-cleaning', data_cleanRoutes);
 // Connect DB & Start server
 mongoose.connect(process.env.MONGO_URI)
   .then(() => {
