@@ -13,7 +13,7 @@ app.use(express.json());
 
 // Routes
 app.use("/api/auth", authRoutes);
-app.use("/api/file", fileRoutes);
+app.use('/api/files', fileRoutes);
 
 // Connect DB & Start server
 mongoose.connect(process.env.MONGO_URI)

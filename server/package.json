@@ -5,16 +5,16 @@
   "scripts": {
     "dev": "nodemon app.js"
   },
-
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "csv-parser": "^3.2.0",
     "dotenv": "^17.1.0",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.16.2",
     "multer": "^2.0.1"
   },
-   "devDependencies": {
+  "devDependencies": {
     "nodemon": "^3.0.1"
   }
 }

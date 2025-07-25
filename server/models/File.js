@@ -10,14 +10,20 @@ const fileSchema = new mongoose.Schema({
     type: String,
     required: true
   },
-  mimetype: {
-    type: String
+  mimetype: String,
+  size: Number,
+  path: String,
+  status: {
+    type: String,
+    enum: ['uploaded', 'validated', 'processed'],
+    default: 'uploaded'
   },
-  size: {
-    type: Number
+  summary: {
+    type: Object // Will contain summary_dataset result
   },
-  path: {
-    type: String
+  isAutoFixed: {
+    type: Boolean,
+    default: false
   },
   uploadDate: {
     type: Date,
