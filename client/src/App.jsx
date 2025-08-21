@@ -1,29 +1,53 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import Layout from './layout/Layout';
+
+
+// Website pages
 import Home from './pages/Home';
 import Login from './pages/Login';
 import SignUp from './pages/Signup';
-import AOS from 'aos';
-import { useEffect } from "react";
-import 'aos/dist/aos.css';
-import Dashboard from './pages/Dashboard'; // new page
+
+const router = createBrowserRouter([
+  // 🌐 Website routes (no sidebar/layout here)
+  { path: "/home", element: <Home /> },
+  { path: "/login", element: <Login /> },
+  { path: "/signup", element: <SignUp /> },
+
+  // 🛠 Tool / Dashboard routes (wrapped with Layout)
+  {
+  path: "/dashboard",
+  element: <Layout />,
+  children: [
+    // 🏠 Default dashboard landing page
+    { index: true, element: <h1 className="title">Dashboard</h1> },
+
+    // 📂 Data Upload
+    { path: "dashboard/upload", element: <h1 className="title">Upload</h1> },
+    { path: "dashboard/preview", element: <h1 className="title">Preview</h1> },
+    { path: "dashboard/summary", element: <h1 className="title">Summary</h1> },
+
+    // 🧹 Data Cleaning
+    { path: "dashboard/missing", element: <h1 className="title">Missing</h1> },
+    { path: "dashboard/outliers", element: <h1 className="title">Outliers</h1> },
+    { path: "dashboard/encoding", element: <h1 className="title">Encoding</h1> },
+
+    // 📊 Data Analysis
+    { path: "dashboard/visualization", element: <h1 className="title">Visualization</h1> },
+    { path: "dashboard/stats", element: <h1 className="title">Stats</h1> },
+    { path: "dashboard/reports", element: <h1 className="title">Reports</h1> },
+
+    // 🤖 Machine Learning
+    { path: "dashboard/models", element: <h1 className="title">Models</h1> },
+    { path: "dashboard/training", element: <h1 className="title">Training</h1> },
+    { path: "dashboard/results", element: <h1 className="title">Results</h1> },
+  ],
+}
+]);
 
 const App = () => {
-  useEffect(() => {
-    AOS.init({
-      duration: 1000, // animation duration in ms
-      easing: "ease-in-out", // easing function
-    });
-  }, []);
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<Home/>} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/signup" element={<SignUp />} />
-        <Route path="/login" element={<Login />} />
-      </Routes>
-    </Router>
+      <RouterProvider router={router} />
   );
 };
 
