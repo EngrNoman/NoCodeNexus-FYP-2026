@@ -10,7 +10,7 @@ import SignUp from './pages/Signup';
 
 const router = createBrowserRouter([
   // 🌐 Website routes (no sidebar/layout here)
-  { path: "/home", element: <Home /> },
+  { path: "/", element: <Home /> },
   { path: "/login", element: <Login /> },
   { path: "/signup", element: <SignUp /> },
 

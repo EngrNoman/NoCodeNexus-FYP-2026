@@ -9,7 +9,7 @@ const Layout = () => {
   const [collapsed, setCollapsed] = useState(false);
   const sidebarRef=useRef(null);
   return (
-    <div className='min-h-screen bg-white transition-colors dark:bg-slate-900'>
+    <div className='min-h-screen bg-darkblue text-white transition-colors dark:bg-slate-900'>
        <div className={cn("pointer-events-none fixed inset-0 -z-10 bg-black opacity-0 transition-opacity",
         !collapsed && "max-md:pointer-events-auto max-md:opacity-30 max-md:z-50",
        )} />
