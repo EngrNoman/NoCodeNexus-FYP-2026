@@ -16,6 +16,11 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use('/api/files', fileRoutes);
 app.use('/api/data-cleaning', data_cleanRoutes);
+
+app.use("/api/feature-engineering", require("./routes/featureEngineering"));
+app.use("/api/pca", require("./routes/pca"));
+
+
 // Connect DB & Start server
 mongoose.connect(process.env.MONGO_URI)
   .then(() => {
