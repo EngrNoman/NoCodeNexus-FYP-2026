@@ -7,6 +7,7 @@ import Layout from './layout/Layout';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import SignUp from './pages/Signup';
+import Upload from './pages/DashbaordPages/Upload';
 
 const router = createBrowserRouter([
   // 🌐 Website routes (no sidebar/layout here)
@@ -23,7 +24,7 @@ const router = createBrowserRouter([
     { index: true, element: <h1 className="title">Dashboard</h1> },
 
     // 📂 Data Upload
-    { path: "dashboard/upload", element: <h1 className="title">Upload</h1> },
+    { path: "dashboard/upload", element: <Upload/> },
     { path: "dashboard/preview", element: <h1 className="title">Preview</h1> },
     { path: "dashboard/summary", element: <h1 className="title">Summary</h1> },
 
