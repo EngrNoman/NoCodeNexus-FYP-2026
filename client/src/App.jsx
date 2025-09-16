@@ -8,6 +8,8 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import SignUp from './pages/Signup';
 import Upload from './pages/DashbaordPages/Upload';
+import Preview from './pages/DashbaordPages/Preview';
+import Summary from './pages/DashbaordPages/Summary';
 
 const router = createBrowserRouter([
   // 🌐 Website routes (no sidebar/layout here)
@@ -25,8 +27,8 @@ const router = createBrowserRouter([
 
     // 📂 Data Upload
     { path: "dashboard/upload", element: <Upload/> },
-    { path: "dashboard/preview", element: <h1 className="title">Preview</h1> },
-    { path: "dashboard/summary", element: <h1 className="title">Summary</h1> },
+    { path: "dashboard/preview", element: <Preview/>},
+    { path: "dashboard/summary", element: <Summary/>},
 
     // 🧹 Data Cleaning
     { path: "dashboard/missing", element: <h1 className="title">Missing</h1> },
