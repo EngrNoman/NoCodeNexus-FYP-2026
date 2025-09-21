@@ -1,21 +1,44 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { UploadCloud, X } from "lucide-react";
+import { UploadCloud, X, Clock } from "lucide-react";
 import { Button } from "../../components/buttonui";
 import { Card, CardContent } from "../../components/Cardui";
+import axios from "axios";
 
 export default function Upload({
-  onUpload,
-  accepted = [".csv", ".tsv", ".xlsx", ".xls", ".json"],
+  accepted = [".csv", ".tsv", ".xlsx", ".xls"],
   allowMultiple = true,
 }) {
   const inputRef = useRef(null);
   const [files, setFiles] = useState([]);
+  const [uploading, setUploading] = useState(false);
+  const [recentFiles, setRecentFiles] = useState([]);
+  const [errorMsg, setErrorMsg] = useState(""); // 🔹 UI error message state
   const navigate = useNavigate();
 
+  // 📌 Handle new files with front-end validation
   const handleFiles = (fileList) => {
     const chosen = Array.from(fileList);
-    setFiles(allowMultiple ? [...files, ...chosen] : [chosen[0]]);
+
+    // 🔹 Frontend validation for file types
+    const invalidFiles = chosen.filter(
+      (file) =>
+        !accepted.includes(
+          file.name.slice(file.name.lastIndexOf(".")).toLowerCase()
+        )
+    );
+
+    if (invalidFiles.length > 0) {
+      setErrorMsg(
+        `⚠️ Invalid file type: ${invalidFiles
+          .map((f) => f.name)
+          .join(", ")}. Allowed: ${accepted.join(", ")}`
+      );
+      return;
+    }
+
+    setErrorMsg(""); // clear error if files are valid
+    setFiles((prev) => (allowMultiple ? [...prev, ...chosen] : [chosen[0]]));
   };
 
   const removeFile = (idx) =>
@@ -23,13 +46,88 @@ export default function Upload({
 
   const handleBrowse = () => inputRef.current?.click();
 
-  const handleUpload = () => {
-    if (files.length && onUpload) onUpload(files);
+  // 📌 Upload handler
+  const handleUpload = async () => {
+    if (!files.length) return;
+
+    setUploading(true);
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        setErrorMsg("⚠️ Please login first.");
+        setUploading(false);
+        return;
+      }
+
+      for (const file of files) {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const res = await axios.post(
+          "http://localhost:5000/api/files/upload",
+          formData,
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+              Authorization: `Bearer ${token}`,
+            },
+            withCredentials: true,
+          }
+        );
+
+        const fileId = res.data.file._id;
+        navigate(`/dashboard/dashboard/preview/${fileId}`);
+      }
+
+      setFiles([]);
+      fetchRecentFiles(); // refresh list
+    } catch (err) {
+      console.error("❌ Upload error:", err);
+      setErrorMsg(
+        "❌ Upload failed: " + (err.response?.data?.error || err.message)
+      );
+    } finally {
+      setUploading(false);
+    }
   };
 
+  // 📌 Fetch recent files
+  const fetchRecentFiles = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) return;
+
+      const res = await axios.get("http://localhost:5000/api/files/recent", {
+        headers: { Authorization: `Bearer ${token}` },
+        withCredentials: true,
+      });
+
+      setRecentFiles(Array.isArray(res.data) ? res.data : res.data.files || []);
+    } catch (err) {
+      console.error("❌ Fetch recent files error:", err);
+    }
+  };
+
+  useEffect(() => {
+    fetchRecentFiles();
+  }, []);
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-darkblue relative">
-      {/* Centered card */}
+    <div className="min-h-screen flex flex-col items-center justify-start bg-darkblue p-6 relative">
+      {/* 🔹 Error message UI */}
+      {errorMsg && (
+        <div className="absolute top-4 right-4 bg-red-500 text-white px-4 py-2 rounded shadow-lg max-w-sm z-[9999]">
+          {errorMsg}
+          <button
+            onClick={() => setErrorMsg("")}
+            className="ml-2 font-bold text-white/80 hover:text-white"
+          >
+            X
+          </button>
+        </div>
+      )}
+
+      {/* Upload card */}
       <Card className="w-full max-w-2xl p-2">
         <CardContent className="p-8">
           {/* Upload area */}
@@ -49,8 +147,8 @@ export default function Upload({
               Drag & drop your files
             </p>
             <p className="text-sm text-white/70 mt-1">
-              or{" "}
-              <span className="text-blue-400 font-medium">browse</span> to upload
+              or <span className="text-blue-400 font-medium">browse</span> to
+              upload
             </p>
             <input
               ref={inputRef}
@@ -84,7 +182,7 @@ export default function Upload({
             </div>
           )}
 
-          {/* Actions inside card */}
+          {/* Actions */}
           {files.length > 0 && (
             <div className="mt-8 flex justify-end gap-3">
               <Button
@@ -95,23 +193,60 @@ export default function Upload({
                 Clear
               </Button>
               <Button
+                disabled={uploading}
                 className="bg-blue-600 text-white hover:bg-blue-700 shadow-md hover:shadow-lg transition"
                 onClick={handleUpload}
               >
-                Upload
+                {uploading ? "Uploading..." : "Upload"}
               </Button>
             </div>
           )}
         </CardContent>
       </Card>
 
-      {/* Floating Next button */}
-      <Button
-        className="fixed bottom-6 right-6 bg-[#253047] text-white hover:bg-blue-900 rounded-full px-6 py-3 shadow-lg mr-3"
-        onClick={() => navigate("/dashboard/dashboard/preview")}
-      >
-        Next
-      </Button>
+      {/* Divider */}
+      <div className="w-full max-w-2xl my-8 border-t border-white/20"></div>
+
+      {/* Recent files */}
+      <Card className="w-full max-w-2xl">
+        <CardContent className="p-6">
+          <h2 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
+            <Clock className="w-5 h-5 text-blue-400" />
+            Recent Files
+          </h2>
+
+          {recentFiles.length === 0 ? (
+            <p className="text-sm text-white/70">No files uploaded yet.</p>
+          ) : (
+            <ul className="space-y-3">
+              {recentFiles.map((f) => (
+                <li
+                  key={f._id}
+                  className="flex justify-between items-center p-3 rounded-lg border border-white/20 bg-white/5 hover:bg-white/10 transition"
+                >
+                  <div>
+                    <p className="text-sm font-medium text-white truncate">
+                      {f.originalName}
+                    </p>
+                    <p className="text-xs text-white/60">
+                      {new Date(f.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    className="bg-blue-500 text-white hover:bg-blue-600"
+                    onClick={() =>
+                      navigate(`/dashboard/dashboard/preview/${f._id}`)
+                    }
+                  >
+                    Open
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

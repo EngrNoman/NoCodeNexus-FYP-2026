@@ -1,21 +1,13 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const upload = require('../middleware/upload');
-const auth = require('../middleware/auth');
+const auth = require("../middleware/auth");
+const upload = require("../middleware/upload");
+const fileCtrl = require("../controllers/fileController");
 
+// 📌 Upload File
+router.post("/upload", auth, upload.single("file"), fileCtrl.uploadFile);
 
-
-const validateCtrl = require('../controllers/validation/validate.controller');
-const summaryCtrl = require('../controllers/summary/summary.controller');
-const autofixCtrl = require('../controllers/validation/autofix.controller');
-
-
-
-
-router.post('/validate', auth, upload.single('file'), validateCtrl.validateFile);
-router.post('/summary', auth, summaryCtrl.runSummary);
-router.post('/autofix-summary', auth, autofixCtrl.autoFixAndRunSummary);
-
-
+// 📌 Get Recent Files
+router.get("/recent", auth, fileCtrl.getRecentFiles);
 
 module.exports = router;

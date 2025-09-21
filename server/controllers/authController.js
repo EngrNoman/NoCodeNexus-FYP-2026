@@ -11,7 +11,10 @@ exports.signup = async (req, res) => {
   const user = new User({ name, email, password: hash });
   await user.save();
 
-  res.status(201).json({ message: "User created" });
+  // Signup ke baad bhi token generate karna hoga
+  const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "2d" });
+
+  res.status(201).json({ message: "User created", token });
 };
 
 exports.login = async (req, res) => {

@@ -12,7 +12,8 @@ module.exports = function (req, res, next) {
     // Verify token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // Attach only the user ID for DB use
+    // Attach userId correctly
+    // decoded ke andar aap JWT generate karte waqt `id` save karte ho
     req.user = { id: decoded.id };
 
     next();

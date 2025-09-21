@@ -1,27 +1,27 @@
-const multer = require('multer');
-const path = require('path');
+const multer = require("multer");
+const path = require("path");
 
-const allowedExtensions = ['.csv', '.xls', '.xlsx'];
-
+// Storage config
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, 'uploads/'),
-  filename: (req, file, cb) =>
-    cb(null, Date.now() + '-' + file.originalname),
+  destination: function (req, file, cb) {
+    cb(null, "uploads/"); // ✅ Make sure this folder exists
+  },
+  filename: function (req, file, cb) {
+    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1E9);
+    cb(null, uniqueSuffix + path.extname(file.originalname));
+  }
 });
 
-const fileFilter = (req, file, cb) => {
+// File filter (sirf csv, xls, xlsx allow)
+function fileFilter(req, file, cb) {
   const ext = path.extname(file.originalname).toLowerCase();
-  if (allowedExtensions.includes(ext)) {
+  if (ext === ".csv" || ext === ".xls" || ext === ".xlsx") {
     cb(null, true);
   } else {
-    cb(new Error('Only CSV and Excel files are allowed'));
+    cb(new Error("Only CSV, XLS, XLSX files are allowed!"), false);
   }
-};
+}
 
-const upload = multer({
-  storage,
-  fileFilter,
-  limits: { fileSize: 100 * 1024 * 1024 }, // 100 MB
-});
+const upload = multer({ storage, fileFilter });
 
 module.exports = upload;
