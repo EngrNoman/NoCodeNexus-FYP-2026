@@ -63,12 +63,13 @@ const Summary = () => {
 
       {/* Back button */}
       <Button
-            className="border mt-3 border-white text-white bg-transparent 
-                       hover:bg-white hover:text-darkblue px-4 py-2 rounded-lg transition-all"
-            onClick={() => navigate("/dashboard/dashboard/upload")}
-          >
-            Back to Upload
-          </Button>
+  className="border mt-3 border-white text-white bg-transparent 
+             hover:bg-white hover:text-darkblue px-4 py-2 rounded-lg transition-all"
+  onClick={() => navigate("/dashboard/upload")}
+>
+  Back to Upload
+</Button>
+
     </div>
   );
 };

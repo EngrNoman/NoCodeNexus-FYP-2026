@@ -13,14 +13,13 @@ export default function Upload({
   const [files, setFiles] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [recentFiles, setRecentFiles] = useState([]);
-  const [errorMsg, setErrorMsg] = useState(""); // 🔹 UI error message state
+  const [errorMsg, setErrorMsg] = useState("");
   const navigate = useNavigate();
 
-  // 📌 Handle new files with front-end validation
+  // 📌 Handle new files with validation
   const handleFiles = (fileList) => {
     const chosen = Array.from(fileList);
 
-    // 🔹 Frontend validation for file types
     const invalidFiles = chosen.filter(
       (file) =>
         !accepted.includes(
@@ -37,7 +36,7 @@ export default function Upload({
       return;
     }
 
-    setErrorMsg(""); // clear error if files are valid
+    setErrorMsg("");
     setFiles((prev) => (allowMultiple ? [...prev, ...chosen] : [chosen[0]]));
   };
 
@@ -76,11 +75,11 @@ export default function Upload({
         );
 
         const fileId = res.data.file._id;
-        navigate(`/dashboard/dashboard/preview/${fileId}`);
+        navigate(`/dashboard/preview/${fileId}`); // ✅ fixed path
       }
 
       setFiles([]);
-      fetchRecentFiles(); // refresh list
+      fetchRecentFiles();
     } catch (err) {
       console.error("❌ Upload error:", err);
       setErrorMsg(
@@ -108,21 +107,38 @@ export default function Upload({
     }
   };
 
+  // 📌 Delete file from recent (frontend + backend)
+  const handleRemoveRecent = async (id) => {
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) return;
+
+      await axios.delete(`http://localhost:5000/api/files/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        withCredentials: true,
+      });
+
+      setRecentFiles((prev) => prev.filter((file) => file._id !== id));
+    } catch (err) {
+      console.error("❌ Failed to delete file:", err);
+    }
+  };
+
   useEffect(() => {
     fetchRecentFiles();
   }, []);
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-start bg-darkblue p-6 relative">
-      {/* 🔹 Error message UI */}
+      {/* 🔹 Error message */}
       {errorMsg && (
-        <div className="absolute top-4 right-4 bg-red-500 text-white px-4 py-2 rounded shadow-lg max-w-sm z-[9999]">
-          {errorMsg}
+        <div className="absolute top-4 right-4 bg-red-500 text-white px-4 py-2 rounded shadow-lg max-w-sm z-[9999] flex items-center">
+          <span>{errorMsg}</span>
           <button
             onClick={() => setErrorMsg("")}
-            className="ml-2 font-bold text-white/80 hover:text-white"
+            className="ml-3 font-bold text-white/80 hover:text-white"
           >
-            X
+            <X className="w-5 h-5" />
           </button>
         </div>
       )}
@@ -130,7 +146,6 @@ export default function Upload({
       {/* Upload card */}
       <Card className="w-full max-w-2xl p-2">
         <CardContent className="p-8">
-          {/* Upload area */}
           <div
             onClick={handleBrowse}
             onDragOver={(e) => e.preventDefault()}
@@ -232,15 +247,24 @@ export default function Upload({
                       {new Date(f.createdAt).toLocaleString()}
                     </p>
                   </div>
-                  <Button
-                    size="sm"
-                    className="bg-blue-500 text-white hover:bg-blue-600"
-                    onClick={() =>
-                      navigate(`/dashboard/dashboard/preview/${f._id}`)
-                    }
-                  >
-                    Open
-                  </Button>
+
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      className="bg-blue-500 text-white hover:bg-blue-600"
+                      onClick={() => navigate(`/dashboard/preview/${f._id}`)}
+                    >
+                      Open
+                    </Button>
+
+                    {/* ❌ Delete recent file */}
+                    <button
+                      onClick={() => handleRemoveRecent(f._id)}
+                      className=""
+                    >
+                      <X className="w-4 h-4 text-gray-400 hover:text-gray-500" />
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>

@@ -9,62 +9,41 @@ import SignUp from "./pages/Signup";
 import Upload from "./pages/DashbaordPages/Upload";
 import Preview from "./pages/DashbaordPages/Preview";
 import Summary from "./pages/DashbaordPages/Summary";
+import Dashboard from "./pages/DashbaordPages/Dashboard";
 
 const router = createBrowserRouter([
-  // 🌐 Website routes (no sidebar/layout here)
+  // 🌐 Website routes
   { path: "/", element: <Home /> },
   { path: "/login", element: <Login /> },
   { path: "/signup", element: <SignUp /> },
 
-  // 🛠 Tool / Dashboard routes (wrapped with Layout)
+  // 🛠 Dashboard routes
   {
     path: "/dashboard",
     element: <Layout />,
     children: [
-      // 🏠 Default dashboard landing page
-      { index: true, element: <h1 className="title">Dashboard</h1> },
+      { index: true, element: <Dashboard/> },
 
       // 📂 Data Upload
-      { path: "dashboard/upload", element: <Upload /> },
-      { path: "dashboard/preview", element: <Preview /> },
-      { path: "dashboard/preview/:fileId", element: <Preview /> },
-      { path: "dashboard/summary", element: <Summary /> },
+      { path: "upload", element: <Upload /> },
+      { path: "preview", element: <Preview /> },
+      { path: "preview/:fileId", element: <Preview /> },
+      { path: "summary", element: <Summary /> },
 
       // 🧹 Data Cleaning
-      {
-        path: "dashboard/missing",
-        element: <h1 className="title">Missing</h1>,
-      },
-      {
-        path: "dashboard/outliers",
-        element: <h1 className="title">Outliers</h1>,
-      },
-      {
-        path: "dashboard/encoding",
-        element: <h1 className="title">Encoding</h1>,
-      },
+      { path: "missing", element: <h1 className="title">Missing</h1> },
+      { path: "outliers", element: <h1 className="title">Outliers</h1> },
+      { path: "encoding", element: <h1 className="title">Encoding</h1> },
 
       // 📊 Data Analysis
-      {
-        path: "dashboard/visualization",
-        element: <h1 className="title">Visualization</h1>,
-      },
-      { path: "dashboard/stats", element: <h1 className="title">Stats</h1> },
-      {
-        path: "dashboard/reports",
-        element: <h1 className="title">Reports</h1>,
-      },
+      { path: "visualization", element: <h1 className="title">Visualization</h1> },
+      { path: "stats", element: <h1 className="title">Stats</h1> },
+      { path: "reports", element: <h1 className="title">Reports</h1> },
 
       // 🤖 Machine Learning
-      { path: "dashboard/models", element: <h1 className="title">Models</h1> },
-      {
-        path: "dashboard/training",
-        element: <h1 className="title">Training</h1>,
-      },
-      {
-        path: "dashboard/results",
-        element: <h1 className="title">Results</h1>,
-      },
+      { path: "models", element: <h1 className="title">Models</h1> },
+      { path: "training", element: <h1 className="title">Training</h1> },
+      { path: "results", element: <h1 className="title">Results</h1> },
     ],
   },
 ]);
