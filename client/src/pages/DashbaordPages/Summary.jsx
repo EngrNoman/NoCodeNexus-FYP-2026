@@ -1,6 +1,8 @@
 import React from "react";
-
+import {useNavigate } from "react-router-dom";
+import { Button } from "../../components/buttonui";
 const Summary = () => {
+  const navigate = useNavigate();
   // Dummy data (hardcoded for now)
   const stats = {
     count: 1245,
@@ -60,9 +62,13 @@ const Summary = () => {
       </div>
 
       {/* Back button */}
-      <button className="mt-6 px-4 py-2 rounded-lg border bg-darkblue hover:bg-blue-50 hover:text-darkblue">
-        Back to Upload
-      </button>
+      <Button
+            className="border mt-3 border-white text-white bg-transparent 
+                       hover:bg-white hover:text-darkblue px-4 py-2 rounded-lg transition-all"
+            onClick={() => navigate("/dashboard/dashboard/upload")}
+          >
+            Back to Upload
+          </Button>
     </div>
   );
 };
