@@ -42,7 +42,29 @@ const getRecentFiles = async (req, res) => {
   }
 };
 
+
+
+const deleteFile = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const file = await File.findById(id);
+
+    if (!file) {
+      return res.status(404).json({ success: false, message: "File not found" });
+    }
+
+    await File.findByIdAndDelete(id);
+
+    res.json({ success: true, message: "File deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting file:", error);
+    res.status(500).json({ success: false, message: "Server error while deleting file" });
+  }
+};
+
+
 module.exports = {
   uploadFile,
   getRecentFiles,
+  deleteFile,
 };

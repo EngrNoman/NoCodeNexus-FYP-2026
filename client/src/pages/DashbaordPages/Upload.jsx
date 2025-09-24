@@ -107,20 +107,26 @@ export default function Upload({
     }
   };
 
-  // 📌 Delete file from recent (frontend + backend)
-  const handleRemoveRecent = async (id) => {
+  // ✅ Delete file handler
+  const handleDelete = async (id) => {
     try {
       const token = localStorage.getItem("token");
-      if (!token) return;
+      if (!token) {
+        alert("⚠️ Please login first.");
+        return;
+      }
 
       await axios.delete(`http://localhost:5000/api/files/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
-        withCredentials: true,
       });
 
-      setRecentFiles((prev) => prev.filter((file) => file._id !== id));
+      // UI refresh
+      setRecentFiles((prev) => prev.filter((f) => f._id !== id));
     } catch (err) {
-      console.error("❌ Failed to delete file:", err);
+      console.error("❌ Error deleting file:", err);
+      alert(
+        "❌ Delete failed: " + (err.response?.data?.message || err.message)
+      );
     }
   };
 
@@ -258,10 +264,7 @@ export default function Upload({
                     </Button>
 
                     {/* ❌ Delete recent file */}
-                    <button
-                      onClick={() => handleRemoveRecent(f._id)}
-                      className=""
-                    >
+                    <button onClick={() => handleDelete(f._id)} className="">
                       <X className="w-4 h-4 text-gray-400 hover:text-gray-500" />
                     </button>
                   </div>
