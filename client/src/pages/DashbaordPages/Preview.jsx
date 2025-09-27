@@ -82,39 +82,43 @@ const Preview = () => {
           </h2>
 
           {data.length === 0 ? (
-            <p className="text-gray-300">No data available in this file.</p>
-          ) : (
-            <div className="overflow-x-auto border rounded-lg max-h-[70vh]">
-              <table className="min-w-full border-collapse">
-                <thead className="sticky top-0 bg-gray-200 text-darkblue text-sm md:text-base">
-                  <tr>
-                    {Object.keys(data[0]).map((col, idx) => (
-                      <th
-                        key={idx}
-                        className="border px-2 py-2 text-left font-semibold"
-                      >
-                        {col}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="text-xs md:text-sm">
-                  {data.map((row, i) => (
-                    <tr
-                      key={i}
-                      className="hover:bg-gray-100/80 hover:text-black transition"
-                    >
-                      {Object.values(row).map((val, j) => (
-                        <td key={j} className="border px-2 py-1 whitespace-nowrap">
-                          {val}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+  <p className="text-gray-300">No data available in this file.</p>
+) : (
+  <div className="overflow-x-auto border border-gray-700 rounded-lg max-h-[70vh]">
+    <table className="min-w-full border-collapse border border-gray-700 text-xs sm:text-sm">
+      <thead className="sticky top-0 bg-gray-800 text-white">
+        <tr>
+          {Object.keys(data[0]).map((col, idx) => (
+            <th
+              key={idx}
+              className="p-2 border border-gray-700 text-left font-semibold"
+            >
+              {col}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody className="text-gray-200">
+        {data.map((row, i) => (
+          <tr
+            key={i}
+            className="bg-gray-900 hover:bg-gray-800 transition"
+          >
+            {Object.values(row).map((val, j) => (
+              <td
+                key={j}
+                className="p-2 border border-gray-700 whitespace-nowrap"
+              >
+                {val}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}
+
         </>
       )}
 
