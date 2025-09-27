@@ -10,4 +10,6 @@ router.post("/upload", auth, upload.single("file"), fileCtrl.uploadFile);
 // 📌 Get Recent Files
 router.get("/recent", auth, fileCtrl.getRecentFiles);
 
+router.delete("/:id", fileCtrl.deleteFile);
+
 module.exports = router;
