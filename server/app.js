@@ -3,10 +3,9 @@ const mongoose = require("mongoose");
 const dotenv = require("dotenv");
 const authRoutes = require("./routes/authRoutes");
 const fileRoutes = require("./routes/fileRoutes");
-
-
-const data_cleanRoutes = require("./routes/dataCleaningRoutes");
 const data_preview = require("./routes/previewRoutes");
+const data_summary = require("./routes/summaryRoutes")
+const data_cleanRoutes = require("./routes/dataCleaningRoutes");
 
 const cors = require("cors");
 const multer = require('multer');
@@ -30,6 +29,8 @@ app.use('/api/files', fileRoutes);
 
 app.use('/api/data-cleaning', data_cleanRoutes);
 app.use('/api/files', data_preview);
+app.use('/api/files', data_summary);
+
 
 app.use("/api/feature-engineering", require("./routes/featureEngineering"));
 app.use("/api/pca", require("./routes/pca"));
