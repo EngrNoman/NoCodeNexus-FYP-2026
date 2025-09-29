@@ -59,7 +59,7 @@ const Summary = () => {
 
     if (fileId) fetchSummary();
   }, [fileId]);
-
+  if (!fileId) return <p className="p-6 text-red-500 ">Oops ! There is no file selected for summary.</p>
   if (loading) return <p className="p-6">Loading summary...</p>;
   if (error) return <p className="p-6 text-red-500">{error}</p>;
 
@@ -112,7 +112,7 @@ const Summary = () => {
 
   return (
     <div className="p-6 space-y-8">
-      <h2 className="text-2xl font-bold mb-4">📊 Dataset Summary</h2>
+      <h2 className="text-xl font-bold mb-4">📊 Dataset Summary</h2>
 
       {/* Section 1: Basic Info */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
