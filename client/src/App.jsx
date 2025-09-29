@@ -29,6 +29,7 @@ const router = createBrowserRouter([
       { path: "preview", element: <Preview /> },
       { path: "preview/:fileId", element: <Preview /> },
       { path: "summary", element: <Summary /> },
+      { path: "summary/:fileId", element: <Summary /> },
 
       // 🧹 Data Cleaning
       { path: "missing", element: <h1 className="title">Missing</h1> },

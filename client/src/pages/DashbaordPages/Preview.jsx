@@ -127,7 +127,8 @@ const Preview = () => {
         <Button
           className="w-full md:w-auto border border-white text-white bg-transparent 
                      hover:bg-white hover:text-darkblue px-4 py-2 rounded-lg transition-all"
-          onClick={() => navigate("/dashboard/summary")}
+          onClick={() => navigate(`/dashboard/summary/${fileId}`)
+        }
         >
           Move to Summary
         </Button>

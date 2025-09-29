@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
+import axios from "axios";
 import { Button } from "../../components/buttonui";
 import {
   Card,
@@ -19,30 +20,68 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import axios from "axios";
 
 const Summary = () => {
+  const { fileId } = useParams();
   const navigate = useNavigate();
-  const { field } = useParams(); // get :field from route
+
+  const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [summaryData, setSummaryData] = useState(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const fetchSummary = async () => {
       try {
+        const token = localStorage.getItem("token");
+
         const res = await axios.get(
-          `http://localhost:5000/api/files/summary/${field}`
+          `http://localhost:5000/api/files/summary/${fileId}`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+            withCredentials: true,
+          }
         );
-        setSummaryData(res.data);
-        setLoading(false);
+
+        if (res.data.error) {
+          setError(res.data.error);
+          setLoading(false);
+          return;
+        }
+
+        setSummary(res.data);
       } catch (err) {
         console.error("Error fetching summary:", err);
+        setError("⚠️ Failed to fetch dataset summary.");
+      } finally {
         setLoading(false);
       }
     };
 
-    fetchSummary();
-  }, [field]);
+    if (fileId) fetchSummary();
+  }, [fileId]);
+
+  if (loading) return <p className="p-6">Loading summary...</p>;
+  if (error) return <p className="p-6 text-red-500">{error}</p>;
+
+  const { basic_info, column_overview, data_quality, quick_visualization } =
+    summary;
+
+  // Pie chart from missing values
+  const pieData = Object.entries(quick_visualization.missing_values).map(
+    ([name, value]) => ({
+      name,
+      value,
+      color: value > 0 ? "#ef4444" : "#22c55e", // red if missing > 0 else green
+    })
+  );
+
+  // Bar chart from data types
+  const barData = Object.entries(quick_visualization.data_types).map(
+    ([dtype, count]) => ({
+      name: dtype,
+      value: count,
+    })
+  );
 
   // Custom Pie Label
   const renderCustomLabel = ({
@@ -71,165 +110,132 @@ const Summary = () => {
     );
   };
 
-  if (loading) {
-    return (
-      <div className="p-6 text-center text-white">
-        <p>Loading dataset summary...</p>
-      </div>
-    );
-  }
-
-  if (!summaryData) {
-    return (
-      <div className="p-6 text-center text-red-500">
-        <p>Failed to load dataset summary.</p>
-      </div>
-    );
-  }
-
-  const { basicInfo, columnOverview, extendedOverview, dataQuality, barData, pieData } =
-    summaryData;
-
   return (
     <div className="p-6 space-y-8">
-      <h2 className="text-2xl font-bold mb-4">Dataset Summary</h2>
+      <h2 className="text-2xl font-bold mb-4">📊 Dataset Summary</h2>
 
       {/* Section 1: Basic Info */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-        {basicInfo?.map((item, idx) => (
-          <Card key={idx} className="rounded-xl shadow bg-gray-900 text-white p-2">
+        {Object.entries(basic_info).map(([key, value], idx) => (
+          <Card
+            key={idx}
+            className="rounded-xl shadow bg-gray-900 text-white p-2"
+          >
             <CardHeader className="p-2">
               <CardTitle className="text-xs sm:text-sm text-gray-400">
-                {item.label}
+                {key.replace("_", " ")}
               </CardTitle>
             </CardHeader>
             <CardContent className="p-2">
-              <p className="text-sm sm:text-base font-semibold">{item.value}</p>
+              <p className="text-sm sm:text-base font-semibold">{value}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      {/* Section 2 & 3: Overview Tables */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Column Overview */}
-        <div>
-          <h3 className="text-lg font-semibold mb-2">Column Overview</h3>
-          <table className="w-full border-collapse border border-gray-700 text-xs sm:text-sm">
-            <thead className="bg-gray-800 text-white">
-              <tr>
-                <th className="p-2 border border-gray-700">Name</th>
-                <th className="p-2 border border-gray-700">Type</th>
-                <th className="p-2 border border-gray-700">Missing</th>
-                <th className="p-2 border border-gray-700">Unique</th>
+      {/* Section 2: Column Overview */}
+      <div>
+        <h3 className="text-lg font-semibold mb-2">Column Overview</h3>
+        <table className="w-full border-collapse border border-gray-700 text-xs sm:text-sm">
+          <thead className="bg-gray-800 text-white">
+            <tr>
+              <th className="p-2 border border-gray-700">Name</th>
+              <th className="p-2 border border-gray-700">Type</th>
+              <th className="p-2 border border-gray-700">Missing %</th>
+              <th className="p-2 border border-gray-700">Unique Count</th>
+            </tr>
+          </thead>
+          <tbody>
+            {column_overview.map((col, idx) => (
+              <tr key={idx} className="bg-gray-900 text-gray-200">
+                <td className="p-2 border border-gray-700">{col.name}</td>
+                <td className="p-2 border border-gray-700">{col.dtype}</td>
+                <td className="p-2 border border-gray-700">
+                  {col.missing_percent.toFixed(2)}%
+                </td>
+                <td className="p-2 border border-gray-700">
+                  {col.unique_count}
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {columnOverview?.map((col, idx) => (
-                <tr key={idx} className="bg-gray-900 text-gray-200">
-                  <td className="p-2 border border-gray-700">{col.name}</td>
-                  <td className="p-2 border border-gray-700">{col.type}</td>
-                  <td className="p-2 border border-gray-700">{col.missing}</td>
-                  <td className="p-2 border border-gray-700">{col.unique}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Extended Overview */}
-        <div>
-          <h3 className="text-lg font-semibold mb-2">Extended Overview</h3>
-          <table className="w-full border-collapse border border-gray-700 text-xs sm:text-sm">
-            <thead className="bg-gray-800 text-white">
-              <tr>
-                <th className="p-2 border border-gray-700">Name</th>
-                <th className="p-2 border border-gray-700">Type</th>
-                <th className="p-2 border border-gray-700">Mean</th>
-                <th className="p-2 border border-gray-700">Std</th>
-                <th className="p-2 border border-gray-700">Missing</th>
-              </tr>
-            </thead>
-            <tbody>
-              {extendedOverview?.map((col, idx) => (
-                <tr key={idx} className="bg-gray-900 text-gray-200">
-                  <td className="p-2 border border-gray-700">{col.name}</td>
-                  <td className="p-2 border border-gray-700">{col.type}</td>
-                  <td className="p-2 border border-gray-700">{col.mean || "-"}</td>
-                  <td className="p-2 border border-gray-700">{col.std || "-"}</td>
-                  <td className="p-2 border border-gray-700">{col.missing}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
       </div>
 
-      {/* Section 4 & 5: Data Quality + Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Data Quality */}
-        <div className="space-y-3">
-          <h3 className="text-lg font-semibold mb-2">Data Quality Checks</h3>
-          {dataQuality?.map((item, idx) => (
-            <Card key={idx} className="rounded-xl shadow bg-gray-900 text-white">
-              <CardHeader className="p-2">
-                <CardTitle className="text-xs text-gray-400">{item.label}</CardTitle>
-              </CardHeader>
-              <CardContent className="p-2">
-                <p className="text-base font-semibold">{item.value}</p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+      {/* Section 3: Data Quality */}
+      <div className="space-y-3">
+        <h3 className="text-lg font-semibold mb-2">Data Quality Checks</h3>
+        <Card className="rounded-xl shadow bg-gray-900 text-white">
+          <CardHeader className="p-2">
+            <CardTitle className="text-xs text-gray-400">
+              Missing Overall (%)
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-2">
+            <p className="text-base font-semibold">
+              {data_quality.missing_overall.toFixed(2)}%
+            </p>
+          </CardContent>
+        </Card>
+        <Card className="rounded-xl shadow bg-gray-900 text-white">
+          <CardHeader className="p-2">
+            <CardTitle className="text-xs text-gray-400">Duplicate Rows</CardTitle>
+          </CardHeader>
+          <CardContent className="p-2">
+            <p className="text-base font-semibold">
+              {data_quality.duplicate_rows}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
 
-        {/* Charts */}
-        <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Bar Chart */}
-          <Card className="rounded-xl shadow bg-gray-900 text-white">
-            <CardHeader className="p-2">
-              <CardTitle className="text-sm">Bar Chart</CardTitle>
-            </CardHeader>
-            <CardContent className="h-56 sm:h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={barData}>
-                  <XAxis dataKey="name" stroke="#ccc" />
-                  <YAxis stroke="#ccc" />
-                  <Tooltip />
-                  <Legend />
-                  <Bar dataKey="value" fill="#3b82f6" />
-                </BarChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
+      {/* Section 4: Charts */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Bar Chart (Data Types) */}
+        <Card className="rounded-xl shadow bg-gray-900 text-white">
+          <CardHeader className="p-2">
+            <CardTitle className="text-sm">Data Types Distribution</CardTitle>
+          </CardHeader>
+          <CardContent className="h-56 sm:h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={barData}>
+                <XAxis dataKey="name" stroke="#ccc" />
+                <YAxis stroke="#ccc" />
+                <Tooltip />
+                <Legend />
+                <Bar dataKey="value" fill="#3b82f6" />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
 
-          {/* Pie Chart */}
-          <Card className="rounded-xl shadow bg-gray-900 text-white">
-            <CardHeader className="p-2">
-              <CardTitle className="text-sm">Pie Chart</CardTitle>
-            </CardHeader>
-            <CardContent className="h-56 sm:h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={pieData}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius="80%"
-                    label={renderCustomLabel}
-                  >
-                    {pieData?.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend verticalAlign="bottom" height={36} />
-                </PieChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        </div>
+        {/* Pie Chart (Missing Values) */}
+        <Card className="rounded-xl shadow bg-gray-900 text-white">
+          <CardHeader className="p-2">
+            <CardTitle className="text-sm">Missing Values per Column</CardTitle>
+          </CardHeader>
+          <CardContent className="h-56 sm:h-64 text-sm">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={pieData}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  outerRadius="80%"
+                  label={renderCustomLabel}
+                >
+                  {pieData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip />
+                <Legend verticalAlign="bottom" height={36} />
+              </PieChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Back button */}
