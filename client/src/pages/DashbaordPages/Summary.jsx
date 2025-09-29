@@ -1,5 +1,5 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "../../components/buttonui";
 import {
   Card,
@@ -19,50 +19,40 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import axios from "axios";
 
 const Summary = () => {
   const navigate = useNavigate();
+  const { field } = useParams(); // get :field from route
+  const [loading, setLoading] = useState(true);
+  const [summaryData, setSummaryData] = useState(null);
 
-  // Dummy Data
-  const basicInfo = [
-    { label: "File Name", value: "dataset.csv" },
-    { label: "File Size", value: "2.3 MB" },
-    { label: "Rows", value: 1245 },
-    { label: "Columns", value: 12 },
-  ];
+  useEffect(() => {
+    const fetchSummary = async () => {
+      try {
+        const res = await axios.get(
+          `http://localhost:5000/api/files/summary/${field}`
+        );
+        setSummaryData(res.data);
+        setLoading(false);
+      } catch (err) {
+        console.error("Error fetching summary:", err);
+        setLoading(false);
+      }
+    };
 
-  const columnOverview = [
-    { name: "Column A", type: "Numeric", missing: 2, unique: 15 },
-    { name: "Column B", type: "Categorical", missing: 0, unique: 5 },
-    { name: "Column C", type: "Text", missing: 12, unique: 110 },
-  ];
-
-  const extendedOverview = [
-    { name: "Column D", type: "Numeric", mean: 5.6, std: 1.2, missing: 3 },
-    { name: "Column E", type: "Categorical", unique: 8, missing: 1 },
-    { name: "Column F", type: "Boolean", unique: 2, missing: 0 },
-  ];
-
-  const dataQuality = [
-    { label: "Missing Values", value: "15" },
-    { label: "Outliers Detected", value: "7" },
-  ];
-
-  const barData = [
-    { name: "A", value: 400 },
-    { name: "B", value: 300 },
-    { name: "C", value: 200 },
-    { name: "D", value: 100 },
-  ];
-
-  const pieData = [
-    { name: "Valid", value: 85, color: "#22c55e" },
-    { name: "Missing", value: 10, color: "#eab308" },
-    { name: "Outliers", value: 5, color: "#ef4444" },
-  ];
+    fetchSummary();
+  }, [field]);
 
   // Custom Pie Label
-  const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
+  const renderCustomLabel = ({
+    cx,
+    cy,
+    midAngle,
+    innerRadius,
+    outerRadius,
+    percent,
+  }) => {
     const radius = innerRadius + (outerRadius - innerRadius) * 0.6;
     const x = cx + radius * Math.cos(-midAngle * (Math.PI / 180));
     const y = cy + radius * Math.sin(-midAngle * (Math.PI / 180));
@@ -81,13 +71,32 @@ const Summary = () => {
     );
   };
 
+  if (loading) {
+    return (
+      <div className="p-6 text-center text-white">
+        <p>Loading dataset summary...</p>
+      </div>
+    );
+  }
+
+  if (!summaryData) {
+    return (
+      <div className="p-6 text-center text-red-500">
+        <p>Failed to load dataset summary.</p>
+      </div>
+    );
+  }
+
+  const { basicInfo, columnOverview, extendedOverview, dataQuality, barData, pieData } =
+    summaryData;
+
   return (
     <div className="p-6 space-y-8">
       <h2 className="text-2xl font-bold mb-4">Dataset Summary</h2>
 
       {/* Section 1: Basic Info */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-        {basicInfo.map((item, idx) => (
+        {basicInfo?.map((item, idx) => (
           <Card key={idx} className="rounded-xl shadow bg-gray-900 text-white p-2">
             <CardHeader className="p-2">
               <CardTitle className="text-xs sm:text-sm text-gray-400">
@@ -116,7 +125,7 @@ const Summary = () => {
               </tr>
             </thead>
             <tbody>
-              {columnOverview.map((col, idx) => (
+              {columnOverview?.map((col, idx) => (
                 <tr key={idx} className="bg-gray-900 text-gray-200">
                   <td className="p-2 border border-gray-700">{col.name}</td>
                   <td className="p-2 border border-gray-700">{col.type}</td>
@@ -142,7 +151,7 @@ const Summary = () => {
               </tr>
             </thead>
             <tbody>
-              {extendedOverview.map((col, idx) => (
+              {extendedOverview?.map((col, idx) => (
                 <tr key={idx} className="bg-gray-900 text-gray-200">
                   <td className="p-2 border border-gray-700">{col.name}</td>
                   <td className="p-2 border border-gray-700">{col.type}</td>
@@ -161,12 +170,10 @@ const Summary = () => {
         {/* Data Quality */}
         <div className="space-y-3">
           <h3 className="text-lg font-semibold mb-2">Data Quality Checks</h3>
-          {dataQuality.map((item, idx) => (
+          {dataQuality?.map((item, idx) => (
             <Card key={idx} className="rounded-xl shadow bg-gray-900 text-white">
               <CardHeader className="p-2">
-                <CardTitle className="text-xs text-gray-400">
-                  {item.label}
-                </CardTitle>
+                <CardTitle className="text-xs text-gray-400">{item.label}</CardTitle>
               </CardHeader>
               <CardContent className="p-2">
                 <p className="text-base font-semibold">{item.value}</p>
@@ -212,7 +219,7 @@ const Summary = () => {
                     outerRadius="80%"
                     label={renderCustomLabel}
                   >
-                    {pieData.map((entry, index) => (
+                    {pieData?.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
                   </Pie>
