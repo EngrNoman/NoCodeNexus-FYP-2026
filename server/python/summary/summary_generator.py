@@ -6,8 +6,17 @@ import numpy as np
 
 def generate_summary(file_path):
     try:
-        # dataset load
-        df = pd.read_csv(file_path)
+        # ✅ dataset load (multi-format support)
+        ext = os.path.splitext(file_path)[1].lower()
+
+        if ext == ".csv":
+            df = pd.read_csv(file_path)
+        elif ext == ".tsv":
+            df = pd.read_csv(file_path, sep="\t")
+        elif ext in [".xlsx", ".xls"]:
+            df = pd.read_excel(file_path)
+        else:
+            return {"error": f"Unsupported file format: {ext}"}
 
         # ✅ basic info
         basic_info = {
