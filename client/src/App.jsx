@@ -10,6 +10,7 @@ import Upload from "./pages/DashbaordPages/Upload";
 import Preview from "./pages/DashbaordPages/Preview";
 import Summary from "./pages/DashbaordPages/Summary";
 import Dashboard from "./pages/DashbaordPages/Dashboard";
+import Cleaning from "./pages/DashbaordPages/Cleaning";
 
 const router = createBrowserRouter([
   // 🌐 Website routes
@@ -32,7 +33,7 @@ const router = createBrowserRouter([
       { path: "summary/:fileId", element: <Summary /> },
 
       // 🧹 Data Cleaning
-      { path: "missing", element: <h1 className="title">Missing</h1> },
+      { path: "missing", element: <Cleaning/> },
       { path: "outliers", element: <h1 className="title">Outliers</h1> },
       { path: "encoding", element: <h1 className="title">Encoding</h1> },
 
