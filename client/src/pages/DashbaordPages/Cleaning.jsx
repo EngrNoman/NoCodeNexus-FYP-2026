@@ -1,30 +1,81 @@
-import React, { useState } from "react";
-import { Card } from "../../components/Cardui"; // or your Cardui
-import { Button } from "../../components/buttonui"; // or your buttonui
+import React, { useState, useEffect } from "react";
+import { Card } from "../../components/Cardui";
+import { Button } from "../../components/buttonui";
 import { X } from "lucide-react";
-
-// Dummy dataset
-const dummyData = [
-  { Name: "Alice", Age: 23, Gender: "F" },
-  { Name: "Bob", Age: 30, Gender: "M" },
-  { Name: "Charlie", Age: 25, Gender: "M" },
-  { Name: "Dular", Age: 22, Gender: "F" },
-];
+import axios from "axios";
+import { useParams } from "react-router-dom";
 
 export default function Cleaning() {
+  const { fileId } = useParams();
+  const [data, setData] = useState([]);
   const [selectedColumn, setSelectedColumn] = useState(null);
   const [activeOption, setActiveOption] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [selectAll, setSelectAll] = useState(false);
+  const [error, setError] = useState("");
 
-  // Open overlay when column + option selected
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        if (!fileId) return;
+        setLoading(true);
+        setError("");
+
+        const token = localStorage.getItem("token");
+        const res = await axios.get(
+          `http://localhost:5000/api/files/preview/${fileId}`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+            withCredentials: true,
+          }
+        );
+
+        console.log("Cleaning Data Response:", res.data);
+
+        if (res.data && Array.isArray(res.data)) {
+          setData(res.data);
+        } else if (res.data?.preview) {
+          setData(res.data.preview);
+        } else {
+          setData([]);
+        }
+      } catch (err) {
+        console.error("❌ Error fetching data:", err.response || err.message);
+        setError("Failed to fetch preview data. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [fileId]);
+
   const openOverlay = (option) => {
-    if (!selectedColumn) {
-      alert("Please select a column first!");
+    if (!selectedColumn && !selectAll) {
+      alert("Please select a column or select all first!");
       return;
     }
     setActiveOption(option);
   };
 
   const closeOverlay = () => setActiveOption(null);
+  const handleSelectAll = () => {
+    setSelectAll(!selectAll);
+    setSelectedColumn(null);
+  };
+
+  if (!fileId) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-gray-900 text-gray-300">
+        <Card className="bg-gray-800 text-center p-8 rounded-xl border border-gray-700 shadow-lg">
+          <h2 className="text-xl font-semibold mb-2">⚠️ No File Selected</h2>
+          <p className="text-sm text-gray-400">
+            Please upload or select a file first to start data cleaning.
+          </p>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen bg-gray-900 text-white">
@@ -32,70 +83,107 @@ export default function Cleaning() {
       <div className="w-48 bg-gray-800 text-white flex flex-col items-center py-6 space-y-4 border-r border-gray-700">
         <Button
           variant="outline"
-          className="w-32 bg-gray-700 hover:bg-blue-600 border border-gray-600 text-white"
-          onClick={() => openOverlay("datatype")}
+          className={`w-32 ${
+            selectAll ? "bg-blue-600" : "bg-gray-700"
+          } hover:bg-blue-600 border border-gray-600 text-white`}
+          onClick={handleSelectAll}
         >
-          Datatype
+          {selectAll ? "Deselect All" : "Select All"}
         </Button>
-        <Button
-          variant="outline"
-          className="w-32 bg-gray-700 hover:bg-blue-600 border border-gray-600 text-white"
-          onClick={() => openOverlay("outliers")}
-        >
-          Outliers
-        </Button>
-        <Button
-          variant="outline"
-          className="w-32 bg-gray-700 hover:bg-blue-600 border border-gray-600 text-white"
-          onClick={() => openOverlay("encoding")}
-        >
-          Encoding
-        </Button>
+
+        {["datatype", "outliers", "encoding", "missing"].map((opt) => (
+          <Button
+            key={opt}
+            variant="outline"
+            className="w-32 bg-gray-700 hover:bg-blue-600 border border-gray-600 text-white"
+            onClick={() => openOverlay(opt)}
+          >
+            {opt.charAt(0).toUpperCase() + opt.slice(1)}
+          </Button>
+        ))}
       </div>
 
       {/* Main Content */}
       <div className="flex-1 p-6 overflow-auto">
         <h2 className="text-xl font-bold mb-4 text-white">📊 Data Cleaning</h2>
 
-        {/* Preview Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse border border-gray-700 text-sm">
-            <thead>
-              <tr className="bg-gray-800 text-gray-300">
-                {Object.keys(dummyData[0]).map((col, idx) => (
-                  <th
-                    key={idx}
-                    className={`p-2 border border-gray-700 cursor-pointer ${
-                      selectedColumn === col ? "bg-blue-600 text-white" : ""
-                    }`}
-                    onClick={() => setSelectedColumn(col)}
-                  >
-                    {col}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {dummyData.map((row, i) => (
-                <tr
-                  key={i}
-                  className="text-center bg-gray-900 hover:bg-gray-800"
-                >
-                  {Object.values(row).map((val, j) => (
-                    <td key={j} className="p-2 border border-gray-700">
-                      {val}
-                    </td>
+        {loading ? (
+          <p className="text-gray-400 text-center">Loading data...</p>
+        ) : error ? (
+          <p className="text-red-400 text-center">{error}</p>
+        ) : data.length === 0 ? (
+          <p className="text-gray-400 text-center">No data found for this file.</p>
+        ) : (
+          <div
+            className="relative overflow-x-auto mt-4"
+            style={{
+              scrollbarWidth: "none", // Firefox
+              msOverflowStyle: "none", // IE and Edge
+            }}
+          >
+            {/* Hide scrollbar (for Chrome, Safari, Edge) */}
+            <style>
+              {`
+                ::-webkit-scrollbar {
+                  display: none;
+                }
+              `}
+            </style>
+
+            {/* Select all checkbox in top right */}
+            <div className="absolute top-2 right-2">
+              <input
+                type="checkbox"
+                checked={selectAll}
+                onChange={handleSelectAll}
+                className="w-5 h-5 accent-blue-600 cursor-pointer"
+                title="Select all columns"
+              />
+            </div>
+
+            <table className="w-full border-collapse border border-gray-700 text-sm">
+              <thead>
+                <tr className="bg-gray-800 text-gray-300">
+                  {Object.keys(data[0]).map((col, idx) => (
+                    <th
+                      key={idx}
+                      className={`p-2 border border-gray-700 cursor-pointer ${
+                        selectedColumn === col || selectAll
+                          ? "bg-blue-600 text-white"
+                          : ""
+                      }`}
+                      onClick={() => {
+                        setSelectedColumn(col);
+                        setSelectAll(false);
+                      }}
+                    >
+                      {col}
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {data.map((row, i) => (
+                  <tr
+                    key={i}
+                    className="text-center bg-gray-900 hover:bg-gray-800 transition"
+                  >
+                    {Object.values(row).map((val, j) => (
+                      <td key={j} className="p-2 border border-gray-700">
+                        {val !== null && val !== undefined ? val.toString() : "-"}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* Overlay Modal */}
       {activeOption && (
-        <div className="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center">
+        <div className="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50">
           <Card className="bg-gray-800 p-6 w-96 relative rounded-xl shadow-lg text-white border border-gray-700">
             <button
               className="absolute top-2 right-2 text-gray-400 hover:text-white"
@@ -104,22 +192,20 @@ export default function Cleaning() {
               <X size={20} />
             </button>
 
-            {/* Overlay Header */}
             <h3 className="text-lg font-semibold mb-4">
-              {activeOption.charAt(0).toUpperCase() + activeOption.slice(1)} – Column:{" "}
-              <span className="text-blue-400">{selectedColumn}</span>
+              {activeOption.charAt(0).toUpperCase() + activeOption.slice(1)} –{" "}
+              {selectAll ? (
+                <span className="text-blue-400">All Columns</span>
+              ) : (
+                <span className="text-blue-400">{selectedColumn}</span>
+              )}
             </h3>
 
-            {/* Dynamic Content */}
             {activeOption === "datatype" && (
               <div>
-                <p className="mb-2 text-sm text-gray-300">
-                  File: <b className="text-white">UploadedFile.csv</b>
-                </p>
-                <p className="mb-2 text-sm text-gray-300">
-                  Current Datatype: <b className="text-blue-400">String</b>
-                </p>
-                <label className="block text-sm mb-1 text-gray-300">Change To:</label>
+                <label className="block text-sm mb-1 text-gray-300">
+                  Change Datatype To:
+                </label>
                 <select className="w-full border border-gray-700 bg-gray-900 p-2 rounded text-white">
                   <option>String</option>
                   <option>Integer</option>
@@ -128,17 +214,16 @@ export default function Cleaning() {
                   <option>Boolean</option>
                 </select>
                 <Button className="mt-4 w-full bg-blue-600 hover:bg-blue-700">
-                  Apply Change
+                  Apply
                 </Button>
               </div>
             )}
 
             {activeOption === "outliers" && (
               <div>
-                <p className="mb-2 text-sm text-gray-300">
-                  Selected column: <b className="text-blue-400">{selectedColumn}</b>
-                </p>
-                <p className="text-sm mb-2 text-gray-300">Choose outlier handling method:</p>
+                <label className="block text-sm mb-1 text-gray-300">
+                  Outlier Handling Method:
+                </label>
                 <select className="w-full border border-gray-700 bg-gray-900 p-2 rounded text-white">
                   <option>Remove Outliers</option>
                   <option>Replace with Mean</option>
@@ -153,14 +238,30 @@ export default function Cleaning() {
 
             {activeOption === "encoding" && (
               <div>
-                <p className="mb-2 text-sm text-gray-300">
-                  Selected column: <b className="text-blue-400">{selectedColumn}</b>
-                </p>
-                <p className="text-sm mb-2 text-gray-300">Choose encoding method:</p>
+                <label className="block text-sm mb-1 text-gray-300">
+                  Encoding Method:
+                </label>
                 <select className="w-full border border-gray-700 bg-gray-900 p-2 rounded text-white">
                   <option>None</option>
                   <option>Label Encoding</option>
                   <option>One-Hot Encoding</option>
+                </select>
+                <Button className="mt-4 w-full bg-blue-600 hover:bg-blue-700">
+                  Apply
+                </Button>
+              </div>
+            )}
+
+            {activeOption === "missing" && (
+              <div>
+                <label className="block text-sm mb-1 text-gray-300">
+                  Handle Missing Values:
+                </label>
+                <select className="w-full border border-gray-700 bg-gray-900 p-2 rounded text-white">
+                  <option>Remove Rows</option>
+                  <option>Fill with Mean</option>
+                  <option>Fill with Median</option>
+                  <option>Fill with Mode</option>
                 </select>
                 <Button className="mt-4 w-full bg-blue-600 hover:bg-blue-700">
                   Apply

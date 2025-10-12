@@ -33,7 +33,7 @@ const router = createBrowserRouter([
       { path: "summary/:fileId", element: <Summary /> },
 
       // 🧹 Data Cleaning
-      { path: "missing", element: <Cleaning/> },
+      { path: "missing/:fileId", element: <Cleaning/> },
       { path: "outliers", element: <h1 className="title">Outliers</h1> },
       { path: "encoding", element: <h1 className="title">Encoding</h1> },
 

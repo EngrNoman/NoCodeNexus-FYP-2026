@@ -238,13 +238,23 @@ const Summary = () => {
       </div>
 
       {/* Back button */}
-      <div className="mt-6">
+      <div className="mt-6 flex flex-wrap gap-4">
+        {/* Back Button */}
         <Button
           className="border border-white text-white bg-transparent 
                  hover:bg-white hover:text-darkblue px-6 py-2 rounded-lg transition-all"
           onClick={() => navigate("/dashboard/upload")}
         >
           Back to Upload
+        </Button>
+
+        {/* Move to Cleaning Button */}
+        <Button
+          className="border border-blue-400 text-blue-400 bg-transparent 
+                 hover:bg-blue-500 hover:text-white px-6 py-2 rounded-lg transition-all"
+          onClick={() => navigate(`/dashboard/missing/${fileId}`)}
+        >
+          Move to Data Cleaning
         </Button>
       </div>
     </div>
