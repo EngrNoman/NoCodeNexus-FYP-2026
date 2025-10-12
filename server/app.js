@@ -32,8 +32,7 @@ app.use('/api/files', data_preview);
 app.use('/api/files', data_summary);
 
 
-app.use("/api/feature-engineering", require("./routes/featureEngineering"));
-app.use("/api/pca", require("./routes/pca"));
+
 
 
 // Connect DB & Start server
