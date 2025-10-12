@@ -5,7 +5,7 @@ import os
 
 def main():
     if len(sys.argv) < 3:
-        print("Usage: python update_dtypes.py <file_path> <column_types>")
+        print("Usage: python update_dtypes.py <file_path> <column_types_json>")
         sys.exit(1)
 
     file_path = sys.argv[1]
@@ -14,12 +14,12 @@ def main():
     try:
         column_types = json.loads(column_types_json)
     except json.JSONDecodeError:
-        print("Invalid JSON input")
+        print(json.dumps({"error": "Invalid JSON input"}))
         sys.exit(1)
 
     file_extension = os.path.splitext(file_path)[1].lower()
 
-    # ✅ Load file based on extension
+    # ✅ Load dataset
     try:
         if file_extension == '.csv':
             try:
@@ -35,16 +35,14 @@ def main():
 
         elif file_extension in ['.xlsx', '.xls']:
             df = pd.read_excel(file_path)
-
         else:
-            print(f"Unsupported file type: {file_extension}")
+            print(json.dumps({"error": f"Unsupported file type: {file_extension}"}))
             sys.exit(1)
-
     except Exception as e:
-        print(f"Error reading file: {e}")
+        print(json.dumps({"error": f"Error reading file: {str(e)}"}))
         sys.exit(1)
 
-    # ✅ Map frontend datatypes to pandas datatypes
+    # ✅ Type mapping
     type_map = {
         "int": "int64",
         "float": "float64",
@@ -70,7 +68,7 @@ def main():
             except Exception as e:
                 failed_columns.append({col: str(e)})
 
-    # ✅ Overwrite the same file
+    # ✅ Save back to same file
     try:
         if file_extension == '.csv':
             df.to_csv(file_path, index=False, encoding='utf-8-sig')
@@ -79,10 +77,10 @@ def main():
         elif file_extension in ['.xlsx', '.xls']:
             df.to_excel(file_path, index=False, engine='openpyxl')
     except Exception as e:
-        print(f"Error writing file: {e}")
+        print(json.dumps({"error": f"Error writing file: {str(e)}"}))
         sys.exit(1)
-
-    # ✅ Print structured JSON output for Node.js
+    
+    # ✅ Output structured JSON
     result = {
         "status": "updated",
         "updated_file": file_path,

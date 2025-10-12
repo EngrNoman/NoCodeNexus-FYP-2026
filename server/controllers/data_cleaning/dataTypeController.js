@@ -1,43 +1,58 @@
-const { spawn } = require('child_process');
-const path = require('path');
+const File = require("../../models/File");
+const { spawn } = require("child_process");
+const path = require("path");
 
-exports.updateColumnTypes = async (req, res) => {
+exports.updateDtype = async (req, res) => {
   try {
-    const { filePath, columnTypes } = req.body;
-    // filePath: './uploads/data.csv'
-    // columnTypes: [{ column: 'Age', dtype: 'int' }, { column: 'Date', dtype: 'datetime' }]
+    const { file_id, column_types } = req.body; // 👈 frontend sends array of {column, dtype}
 
-    if (!filePath || !columnTypes) {
-      return res.status(400).json({ message: 'filePath and columnTypes are required' });
+    if (!file_id || !column_types) {
+      return res.status(400).json({ message: "Missing required fields" });
     }
 
-    const scriptPath = path.join(__dirname, '../../python/dataCleaning/update_dtypes.py');
+    // 🔸 Step 1: Find file path from DB
+    const file = await File.findById(file_id);
+    if (!file) return res.status(404).json({ message: "File not found" });
 
-    const python = spawn('python', [scriptPath, filePath, JSON.stringify(columnTypes)]);
+    const filePath = path.join(__dirname, "../../", file.filePath);
 
-    let output = '';
-    let errorOutput = '';
+    // 🔸 Step 2: Run Python script (pass JSON string safely)
+    const pythonProcess = spawn("python", [
+      "python/dataCleaning/update_dtypes.py",
+      filePath,
+      JSON.stringify(column_types),
+    ]);
 
-    python.stdout.on('data', (data) => {
-      output += data.toString();
+    let result = "";
+    let error = "";
+
+    pythonProcess.stdout.on("data", (data) => {
+      result += data.toString();
     });
 
-    python.stderr.on('data', (data) => {
-      errorOutput += data.toString();
+    pythonProcess.stderr.on("data", (data) => {
+      error += data.toString();
     });
 
-    python.on('close', (code) => {
+    pythonProcess.on("close", (code) => {
       if (code !== 0) {
-        return res.status(500).json({ message: 'Python script error', error: errorOutput });
+        console.error("❌ Python Error:", error);
+        return res.status(500).json({ message: "Python script error", error });
       }
 
-      res.status(200).json({
-        message: 'Data types updated successfully',
-        filePath: filePath
-      });
+      try {
+        const parsed = JSON.parse(result);
+        res.json({
+          message: "Datatype updated successfully",
+          data: parsed,
+        });
+      } catch (e) {
+        console.error("❌ JSON Parse Error:", e);
+        res.status(500).json({ message: "Invalid JSON from Python", raw: result });
+      }
     });
-  } catch (err) {
-    console.error('Error in updateColumnTypes:', err);
-    res.status(500).json({ message: 'Server error', error: err.message });
+  } catch (error) {
+    console.error("❌ Controller Error:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
   }
 };
