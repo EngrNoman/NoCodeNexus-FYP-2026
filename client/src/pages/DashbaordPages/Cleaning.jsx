@@ -13,7 +13,20 @@ export default function Cleaning() {
   const [loading, setLoading] = useState(false);
   const [selectAll, setSelectAll] = useState(false);
   const [error, setError] = useState("");
+  const [columnTypes, setColumnTypes] = useState({});
+  const [selectedType, setSelectedType] = useState("");
 
+  // Mapping: which operations are available for each datatype
+  const operationsByType = {
+    int: ["outliers", "missing"],
+    float: ["outliers", "missing"],
+    string: ["encoding", "missing"],
+    boolean: ["encoding"],
+    null: ["missing"],
+    date: ["missing"],
+  };
+
+  // ✅ Fetch preview data
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -50,20 +63,72 @@ export default function Cleaning() {
     fetchData();
   }, [fileId]);
 
+  // ✅ Sidebar buttons dynamic display
+  const getAvailableOptions = () => {
+    if (!selectedColumn && !selectAll) return ["datatype"];
+    const dtype = columnTypes[selectedColumn];
+    if (!dtype) return ["datatype"];
+    return ["datatype", ...(operationsByType[dtype] || [])];
+  };
+
+  // ✅ Overlay open logic
   const openOverlay = (option) => {
     if (!selectedColumn && !selectAll) {
       alert("Please select a column or select all first!");
       return;
     }
+
+    // Only allow further operations after datatype is defined
+    if (option !== "datatype" && !columnTypes[selectedColumn]) {
+      alert("Please select datatype first!");
+      return;
+    }
+
     setActiveOption(option);
   };
 
   const closeOverlay = () => setActiveOption(null);
+
   const handleSelectAll = () => {
     setSelectAll(!selectAll);
     setSelectedColumn(null);
   };
 
+  // ✅ Update datatype via API
+  const applyDatatype = async () => {
+    if (!selectedType) {
+      alert("Please select a datatype.");
+      return;
+    }
+    try {
+      const token = localStorage.getItem("token");
+      const res = await axios.post(
+        "http://localhost:5000/api/data-cleaning/update-dtypes",
+        {
+          fileId,
+          column: selectedColumn,
+          newType: selectedType.toLowerCase(),
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      if (res.data.success) {
+        setColumnTypes((prev) => ({
+          ...prev,
+          [selectedColumn]: selectedType.toLowerCase(),
+        }));
+        alert(`Datatype updated to ${selectedType} for ${selectedColumn}`);
+        setActiveOption(null);
+      } else {
+        alert(res.data.message || "Failed to update datatype");
+      }
+    } catch (err) {
+      console.error("Error updating datatype:", err);
+      alert("Error updating datatype");
+    }
+  };
+
+  // ✅ Early return if fileId missing
   if (!fileId) {
     return (
       <div className="flex items-center justify-center h-screen bg-gray-900 text-gray-300">
@@ -91,7 +156,7 @@ export default function Cleaning() {
           {selectAll ? "Deselect All" : "Select All"}
         </Button>
 
-        {["datatype", "outliers", "encoding", "missing"].map((opt) => (
+        {getAvailableOptions().map((opt) => (
           <Button
             key={opt}
             variant="outline"
@@ -117,11 +182,10 @@ export default function Cleaning() {
           <div
             className="relative overflow-x-auto mt-4"
             style={{
-              scrollbarWidth: "none", // Firefox
-              msOverflowStyle: "none", // IE and Edge
+              scrollbarWidth: "none",
+              msOverflowStyle: "none",
             }}
           >
-            {/* Hide scrollbar (for Chrome, Safari, Edge) */}
             <style>
               {`
                 ::-webkit-scrollbar {
@@ -130,7 +194,6 @@ export default function Cleaning() {
               `}
             </style>
 
-            {/* Select all checkbox in top right */}
             <div className="absolute top-2 right-2">
               <input
                 type="checkbox"
@@ -158,6 +221,11 @@ export default function Cleaning() {
                       }}
                     >
                       {col}
+                      {columnTypes[col] && (
+                        <span className="ml-1 text-xs text-gray-400">
+                          ({columnTypes[col]})
+                        </span>
+                      )}
                     </th>
                   ))}
                 </tr>
@@ -206,19 +274,29 @@ export default function Cleaning() {
                 <label className="block text-sm mb-1 text-gray-300">
                   Change Datatype To:
                 </label>
-                <select className="w-full border border-gray-700 bg-gray-900 p-2 rounded text-white">
-                  <option>String</option>
-                  <option>Integer</option>
-                  <option>Float</option>
-                  <option>Date</option>
-                  <option>Boolean</option>
+                <select
+                  className="w-full border border-gray-700 bg-gray-900 p-2 rounded text-white"
+                  value={selectedType}
+                  onChange={(e) => setSelectedType(e.target.value)}
+                >
+                  <option value="">Select Type</option>
+                  <option value="string">String</option>
+                  <option value="int">Integer</option>
+                  <option value="float">Float</option>
+                  <option value="date">Date</option>
+                  <option value="boolean">Boolean</option>
+                  <option value="null">Null</option>
                 </select>
-                <Button className="mt-4 w-full bg-blue-600 hover:bg-blue-700">
+                <Button
+                  className="mt-4 w-full bg-blue-600 hover:bg-blue-700"
+                  onClick={applyDatatype}
+                >
                   Apply
                 </Button>
               </div>
             )}
 
+            {/* Other cleaning operations */}
             {activeOption === "outliers" && (
               <div>
                 <label className="block text-sm mb-1 text-gray-300">
@@ -242,7 +320,6 @@ export default function Cleaning() {
                   Encoding Method:
                 </label>
                 <select className="w-full border border-gray-700 bg-gray-900 p-2 rounded text-white">
-                  <option>None</option>
                   <option>Label Encoding</option>
                   <option>One-Hot Encoding</option>
                 </select>
