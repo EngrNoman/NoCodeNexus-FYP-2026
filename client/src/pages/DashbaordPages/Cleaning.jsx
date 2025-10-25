@@ -1,39 +1,30 @@
 import React, { useState, useEffect } from "react";
-import { Card } from "../../components/Cardui";
-import { Button } from "../../components/buttonui";
-import { X } from "lucide-react";
-import axios from "axios";
+import { ChevronDown } from "lucide-react";
 import { useParams } from "react-router-dom";
+import axios from "axios";
+import DataTypeSidebar from "../../components/cleaning/DataTypeSidebar";
+import DataTable from "../../components/cleaning/DataTable";
+import OperationPopup from "../../components/cleaning/OperationPopup";
 
-export default function Cleaning() {
+const Cleaning = () => {
   const { fileId } = useParams();
-  const [data, setData] = useState([]);
-  const [selectedColumn, setSelectedColumn] = useState(null);
-  const [activeOption, setActiveOption] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [selectAll, setSelectAll] = useState(false);
-  const [error, setError] = useState("");
-  const [columnTypes, setColumnTypes] = useState({});
   const [selectedType, setSelectedType] = useState("");
+  const [selectedOp, setSelectedOp] = useState("");
+  const [selectedColumn, setSelectedColumn] = useState("");
+  const [tableData, setTableData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [showPopup, setShowPopup] = useState(false);
 
-  // Mapping: which operations are available for each datatype
-  const operationsByType = {
-    int: ["outliers", "missing"],
-    float: ["outliers", "missing"],
-    string: ["encoding", "missing"],
-    boolean: ["encoding"],
-    null: ["missing"],
-    date: ["missing"],
-  };
+  const dataTypes = ["string", "int", "float", "date", "boolean"];
 
-  // ✅ Fetch preview data
+  // Fetch preview data
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchPreviewData = async () => {
+      if (!fileId) return;
       try {
-        if (!fileId) return;
         setLoading(true);
-        setError("");
-
         const token = localStorage.getItem("token");
         const res = await axios.get(
           `http://localhost:5000/api/files/preview/${fileId}`,
@@ -43,311 +34,166 @@ export default function Cleaning() {
           }
         );
 
-        console.log("Cleaning Data Response:", res.data);
-
         if (res.data && Array.isArray(res.data)) {
-          setData(res.data);
+          setTableData(res.data);
         } else if (res.data?.preview) {
-          setData(res.data.preview);
+          setTableData(res.data.preview);
         } else {
-          setData([]);
+          setTableData([]);
         }
       } catch (err) {
-        console.error("❌ Error fetching data:", err.response || err.message);
-        setError("Failed to fetch preview data. Please try again.");
+        console.error("Error fetching preview data:", err);
+        setError("Failed to fetch preview data.");
       } finally {
         setLoading(false);
       }
     };
 
-    fetchData();
+    fetchPreviewData();
   }, [fileId]);
 
-  // ✅ Sidebar buttons dynamic display
-  const getAvailableOptions = () => {
-    if (!selectedColumn && !selectAll) return ["datatype"];
-    const dtype = columnTypes[selectedColumn];
-    if (!dtype) return ["datatype"];
-    return ["datatype", ...(operationsByType[dtype] || [])];
-  };
-
-  // ✅ Overlay open logic
-  const openOverlay = (option) => {
-    if (!selectedColumn && !selectAll) {
-      alert("Please select a column or select all first!");
-      return;
-    }
-
-    // Only allow further operations after datatype is defined
-    if (option !== "datatype" && !columnTypes[selectedColumn]) {
-      alert("Please select datatype first!");
-      return;
-    }
-
-    setActiveOption(option);
-  };
-
-  const closeOverlay = () => setActiveOption(null);
-
-  const handleSelectAll = () => {
-    setSelectAll(!selectAll);
-    setSelectedColumn(null);
-  };
-
-  // ✅ Update datatype via API
-  const applyDatatype = async () => {
-    if (!selectedType) {
-      alert("Please select a datatype.");
-      return;
-    }
+  // 🔹 Handle data type update (backend integration)
+  const handleUpdateDtype = async () => {
+    if (!fileId || !selectedType) return;
     try {
       const token = localStorage.getItem("token");
+      const columnTypes = selectedColumn
+        ? [{ column: selectedColumn, dtype: selectedType }]
+        : Object.keys(tableData[0] || {}).map((col) => ({
+            column: col,
+            dtype: selectedType,
+          }));
+
       const res = await axios.post(
-        "http://localhost:5000/api/data-cleaning/update-dtypes",
+        "http://localhost:5000/api/data/update-dtype",
+        { file_id: fileId, column_types: columnTypes },
         {
-          fileId,
-          column: selectedColumn,
-          newType: selectedType.toLowerCase(),
-        },
-        { headers: { Authorization: `Bearer ${token}` } }
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        }
       );
 
-      if (res.data.success) {
-        setColumnTypes((prev) => ({
-          ...prev,
-          [selectedColumn]: selectedType.toLowerCase(),
-        }));
-        alert(`Datatype updated to ${selectedType} for ${selectedColumn}`);
-        setActiveOption(null);
-      } else {
-        alert(res.data.message || "Failed to update datatype");
-      }
-    } catch (err) {
-      console.error("Error updating datatype:", err);
-      alert("Error updating datatype");
+      console.log("✅ Update Response:", res.data);
+      alert("Datatype updated successfully!");
+    } catch (error) {
+      console.error("Error updating data type:", error);
+      alert("Failed to update data type.");
     }
   };
 
-  // ✅ Early return if fileId missing
-  if (!fileId) {
-    return (
-      <div className="flex items-center justify-center h-screen bg-gray-900 text-gray-300">
-        <Card className="bg-gray-800 text-center p-8 rounded-xl border border-gray-700 shadow-lg">
-          <h2 className="text-xl font-semibold mb-2">⚠️ No File Selected</h2>
-          <p className="text-sm text-gray-400">
-            Please upload or select a file first to start data cleaning.
-          </p>
-        </Card>
-      </div>
-    );
-  }
+  const handleSelectType = (type) => {
+    setSelectedType(type);
+    setSelectedOp("");
+    setShowDropdown(false);
+  };
+
+  const handleOperationClick = (op) => {
+    setSelectedOp(op);
+    setShowPopup(true);
+  };
 
   return (
-    <div className="flex h-screen bg-gray-900 text-white">
+    <div className="flex h-screen bg-[#1e293b] text-white">
       {/* Sidebar */}
-      <div className="w-48 bg-gray-800 text-white flex flex-col items-center py-6 space-y-4 border-r border-gray-700">
-        <Button
-          variant="outline"
-          className={`w-32 ${
-            selectAll ? "bg-blue-600" : "bg-gray-700"
-          } hover:bg-blue-600 border border-gray-600 text-white`}
-          onClick={handleSelectAll}
-        >
-          {selectAll ? "Deselect All" : "Select All"}
-        </Button>
+      <DataTypeSidebar
+        selectedType={selectedType}
+        selectedOp={selectedOp}
+        setSelectedOp={handleOperationClick}
+      />
 
-        {getAvailableOptions().map((opt) => (
-          <Button
-            key={opt}
-            variant="outline"
-            className="w-32 bg-gray-700 hover:bg-blue-600 border border-gray-600 text-white"
-            onClick={() => openOverlay(opt)}
-          >
-            {opt.charAt(0).toUpperCase() + opt.slice(1)}
-          </Button>
-        ))}
-      </div>
+      {/* Main Section */}
+      <div className="flex-1 p-6 overflow-auto relative">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold text-gray-100 tracking-wide">
+            Data Cleaning
+          </h1>
 
-      {/* Main Content */}
-      <div className="flex-1 p-6 overflow-auto">
-        <h2 className="text-xl font-bold mb-4 text-white">📊 Data Cleaning</h2>
-
-        {loading ? (
-          <p className="text-gray-400 text-center">Loading data...</p>
-        ) : error ? (
-          <p className="text-red-400 text-center">{error}</p>
-        ) : data.length === 0 ? (
-          <p className="text-gray-400 text-center">No data found for this file.</p>
-        ) : (
-          <div
-            className="relative overflow-x-auto mt-4"
-            style={{
-              scrollbarWidth: "none",
-              msOverflowStyle: "none",
-            }}
-          >
-            <style>
-              {`
-                ::-webkit-scrollbar {
-                  display: none;
-                }
-              `}
-            </style>
-
-            <div className="absolute top-2 right-2">
-              <input
-                type="checkbox"
-                checked={selectAll}
-                onChange={handleSelectAll}
-                className="w-5 h-5 accent-blue-600 cursor-pointer"
-                title="Select all columns"
-              />
-            </div>
-
-            <table className="w-full border-collapse border border-gray-700 text-sm">
-              <thead>
-                <tr className="bg-gray-800 text-gray-300">
-                  {Object.keys(data[0]).map((col, idx) => (
-                    <th
-                      key={idx}
-                      className={`p-2 border border-gray-700 cursor-pointer ${
-                        selectedColumn === col || selectAll
-                          ? "bg-blue-600 text-white"
-                          : ""
-                      }`}
-                      onClick={() => {
-                        setSelectedColumn(col);
-                        setSelectAll(false);
-                      }}
-                    >
-                      {col}
-                      {columnTypes[col] && (
-                        <span className="ml-1 text-xs text-gray-400">
-                          ({columnTypes[col]})
-                        </span>
-                      )}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {data.map((row, i) => (
-                  <tr
-                    key={i}
-                    className="text-center bg-gray-900 hover:bg-gray-800 transition"
-                  >
-                    {Object.values(row).map((val, j) => (
-                      <td key={j} className="p-2 border border-gray-700">
-                        {val !== null && val !== undefined ? val.toString() : "-"}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* Overlay Modal */}
-      {activeOption && (
-        <div className="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50">
-          <Card className="bg-gray-800 p-6 w-96 relative rounded-xl shadow-lg text-white border border-gray-700">
+          {/* Data Type Dropdown */}
+          <div className="relative">
             <button
-              className="absolute top-2 right-2 text-gray-400 hover:text-white"
-              onClick={closeOverlay}
+              onClick={() => setShowDropdown(!showDropdown)}
+              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 transition px-4 py-2 rounded-lg text-sm font-semibold"
             >
-              <X size={20} />
+              {selectedType ? `Type: ${selectedType}` : "Select Data Type"}
+              <ChevronDown size={16} />
             </button>
 
-            <h3 className="text-lg font-semibold mb-4">
-              {activeOption.charAt(0).toUpperCase() + activeOption.slice(1)} –{" "}
-              {selectAll ? (
-                <span className="text-blue-400">All Columns</span>
-              ) : (
-                <span className="text-blue-400">{selectedColumn}</span>
-              )}
-            </h3>
-
-            {activeOption === "datatype" && (
-              <div>
-                <label className="block text-sm mb-1 text-gray-300">
-                  Change Datatype To:
-                </label>
-                <select
-                  className="w-full border border-gray-700 bg-gray-900 p-2 rounded text-white"
-                  value={selectedType}
-                  onChange={(e) => setSelectedType(e.target.value)}
-                >
-                  <option value="">Select Type</option>
-                  <option value="string">String</option>
-                  <option value="int">Integer</option>
-                  <option value="float">Float</option>
-                  <option value="date">Date</option>
-                  <option value="boolean">Boolean</option>
-                  <option value="null">Null</option>
-                </select>
-                <Button
-                  className="mt-4 w-full bg-blue-600 hover:bg-blue-700"
-                  onClick={applyDatatype}
-                >
-                  Apply
-                </Button>
+            {showDropdown && (
+              <div className="absolute right-0 mt-2 w-40 bg-[#0f172a] border border-gray-700 rounded-lg shadow-lg z-20">
+                {dataTypes.map((type) => (
+                  <button
+                    key={type}
+                    onClick={() => handleSelectType(type)}
+                    className={`w-full text-left px-4 py-2 text-sm capitalize hover:bg-blue-700 transition ${
+                      selectedType === type
+                        ? "bg-blue-600 text-white"
+                        : "text-gray-200"
+                    }`}
+                  >
+                    {type}
+                  </button>
+                ))}
               </div>
             )}
-
-            {/* Other cleaning operations */}
-            {activeOption === "outliers" && (
-              <div>
-                <label className="block text-sm mb-1 text-gray-300">
-                  Outlier Handling Method:
-                </label>
-                <select className="w-full border border-gray-700 bg-gray-900 p-2 rounded text-white">
-                  <option>Remove Outliers</option>
-                  <option>Replace with Mean</option>
-                  <option>Replace with Median</option>
-                  <option>Keep As Is</option>
-                </select>
-                <Button className="mt-4 w-full bg-blue-600 hover:bg-blue-700">
-                  Apply
-                </Button>
-              </div>
-            )}
-
-            {activeOption === "encoding" && (
-              <div>
-                <label className="block text-sm mb-1 text-gray-300">
-                  Encoding Method:
-                </label>
-                <select className="w-full border border-gray-700 bg-gray-900 p-2 rounded text-white">
-                  <option>Label Encoding</option>
-                  <option>One-Hot Encoding</option>
-                </select>
-                <Button className="mt-4 w-full bg-blue-600 hover:bg-blue-700">
-                  Apply
-                </Button>
-              </div>
-            )}
-
-            {activeOption === "missing" && (
-              <div>
-                <label className="block text-sm mb-1 text-gray-300">
-                  Handle Missing Values:
-                </label>
-                <select className="w-full border border-gray-700 bg-gray-900 p-2 rounded text-white">
-                  <option>Remove Rows</option>
-                  <option>Fill with Mean</option>
-                  <option>Fill with Median</option>
-                  <option>Fill with Mode</option>
-                </select>
-                <Button className="mt-4 w-full bg-blue-600 hover:bg-blue-700">
-                  Apply
-                </Button>
-              </div>
-            )}
-          </Card>
+          </div>
         </div>
+
+        {/* Info Bar */}
+        {(selectedType || selectedColumn || selectedOp) && (
+          <div className="p-4 bg-[#334155] border border-gray-700 rounded-md mb-5 shadow-sm">
+            {selectedColumn && (
+              <p className="text-sm text-gray-300">
+                Selected Column:{" "}
+                <span className="font-medium text-blue-400">
+                  {selectedColumn}
+                </span>
+              </p>
+            )}
+            {selectedType && (
+              <p className="text-sm text-gray-300">
+                Data Type:{" "}
+                <span className="font-medium text-blue-400">{selectedType}</span>
+              </p>
+            )}
+            {selectedOp && (
+              <p className="text-sm text-gray-300">
+                Operation:{" "}
+                <span className="font-medium text-blue-400">{selectedOp}</span>
+              </p>
+            )}
+
+            {selectedType && (
+              <button
+                onClick={handleUpdateDtype}
+                className="mt-3 px-4 py-2 bg-green-600 hover:bg-green-700 rounded-md text-sm font-semibold"
+              >
+                Apply Data Type
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Data Table */}
+        <DataTable
+          tableData={tableData}
+          loading={loading}
+          error={error}
+          selectedColumn={selectedColumn}
+          setSelectedColumn={setSelectedColumn}
+        />
+      </div>
+
+      {/* Popup */}
+      {showPopup && (
+        <OperationPopup
+          selectedOp={selectedOp}
+          selectedType={selectedType}
+          onClose={() => setShowPopup(false)}
+        />
       )}
     </div>
   );
-}
+};
+
+export default Cleaning;
