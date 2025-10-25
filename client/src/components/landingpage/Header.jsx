@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import logolight from "../assets/images/unnamed.png.PNG";
+import logolight from "../../assets/images/unnamed.png.PNG";
 
 const Header = () => {
   const navigate = useNavigate();

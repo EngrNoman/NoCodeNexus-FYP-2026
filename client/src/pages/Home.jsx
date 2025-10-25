@@ -1,12 +1,12 @@
 import React from 'react';
-import Header from "../components/Header";
-import HeroSection from "../components/HeroSection";
-import FeaturesSection from "../components/FeaturesSection";
-import AudienceSection from "../components/AudienceSection";
-import About from '../components/About';
-import HelpSection from '../components/HelpSection';
-import ContactUs from '../components/Contactus';
-import Footer from '../components/Footer';
+import Header from "../components/landingpage/Header";
+import HeroSection from "../components/landingpage/HeroSection";
+import FeaturesSection from "../components/landingpage/FeaturesSection";
+import AudienceSection from "../components/landingpage/AudienceSection";
+import About from '../components/landingpage/About';
+import HelpSection from '../components/landingpage/HelpSection';
+import ContactUs from '../components/landingpage/Contactus';
+import Footer from '../components/landingpage/Footer';
 
 const Home = () => {
   

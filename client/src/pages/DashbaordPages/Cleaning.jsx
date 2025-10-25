@@ -65,7 +65,7 @@ const Cleaning = () => {
           }));
 
       const res = await axios.post(
-        "http://localhost:5000/api/data/update-dtype",
+        "http://localhost:5000/api/data-cleaning/update-dtype",
         { file_id: fileId, column_types: columnTypes },
         {
           headers: { Authorization: `Bearer ${token}` },
@@ -166,7 +166,7 @@ const Cleaning = () => {
             {selectedType && (
               <button
                 onClick={handleUpdateDtype}
-                className="mt-3 px-4 py-2 bg-green-600 hover:bg-green-700 rounded-md text-sm font-semibold"
+                className="mt-3 px-4 py-2 bg-darkblue text-white hover:border-white border rounded-md text-sm font-semibold"
               >
                 Apply Data Type
               </button>

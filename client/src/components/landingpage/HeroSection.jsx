@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";  // ✅ Import this!
-import heroImg from "../assets/images/hero-image.png.png";
+import heroImg from "../../assets/images/hero-image.png.png";
 
 const HeroSection = () => {
   const navigate = useNavigate(); // ✅ Hook to enable navigation

@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate } from 'react-router-dom';
-import aboutBg from "../assets/images/about-bg.png";
+import aboutBg from "../../assets/images/about-bg.png";
 
 const About = () => {
   const navigate = useNavigate(); // ✅ Added this line

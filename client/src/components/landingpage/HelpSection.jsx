@@ -1,5 +1,5 @@
 import React from "react";
-import helpImage from "../assets/images/helping.avif"; // Ensure this path is correct
+import helpImage from "../../assets/images/helping.avif"; // Ensure this path is correct
 
 const HelpSection = () => {
   return (

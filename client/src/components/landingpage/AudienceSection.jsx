@@ -1,11 +1,11 @@
 import React from 'react';
 import AudienceCard from './AudienceCard';
-import studentsImg from '../assets/images/students.png';
-import dataAnalystImg from '../assets/images/data-analysis.png';
-import developersImg from '../assets/images/developers.png';
-import businessAnalystImg from '../assets/images/business-analyst.jpg';
-import enterpenure from "../assets/images/enterpenure.jpg";
-import trainers from "../assets/images/new-teacher-trainers.jpg";
+import studentsImg from '../../assets/images/students.png';
+import dataAnalystImg from '../../assets/images/data-analysis.png';
+import developersImg from '../../assets/images/developers.png';
+import businessAnalystImg from '../../assets/images/business-analyst.jpg';
+import enterpenure from "../../assets/images/enterpenure.jpg";
+import trainers from "../../assets/images/new-teacher-trainers.jpg";
 
 const audienceData = [
   { title: 'University Students', image: studentsImg },
