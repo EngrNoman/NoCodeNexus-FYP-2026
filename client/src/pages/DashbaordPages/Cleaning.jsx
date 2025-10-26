@@ -68,7 +68,10 @@ const Cleaning = () => {
         "http://localhost:5000/api/data-cleaning/update-dtype",
         { file_id: fileId, column_types: columnTypes },
         {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
           withCredentials: true,
         }
       );
@@ -153,7 +156,9 @@ const Cleaning = () => {
             {selectedType && (
               <p className="text-sm text-gray-300">
                 Data Type:{" "}
-                <span className="font-medium text-blue-400">{selectedType}</span>
+                <span className="font-medium text-blue-400">
+                  {selectedType}
+                </span>
               </p>
             )}
             {selectedOp && (
