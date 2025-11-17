@@ -18,16 +18,19 @@ const audienceData = [
 
 const AudienceSection = () => {
   return (
-    <section className="py-16 bg-[#f9f9fb]">
+    <section className="py-16 bg-lightBg">
       <div className="max-w-6xl mx-auto px-4">
-        <h2 className="text-center text-2xl md:text-3xl font-bold text-darkblue mb-10">
-          Prepxius is For You
+
+        <h2 className="text-center text-2xl md:text-3xl font-bold text-primary mb-10">
+          Prepixus is For You
         </h2>
+
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 place-items-center">
           {audienceData.map((aud, index) => (
             <AudienceCard key={index} title={aud.title} image={aud.image} />
           ))}
         </div>
+
       </div>
     </section>
   );

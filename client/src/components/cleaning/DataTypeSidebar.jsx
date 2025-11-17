@@ -12,8 +12,6 @@ const DataTypeSidebar = ({ selectedType, selectedOp, setSelectedOp }) => {
     int: ["Handle Missing Values", "Remove Outliers", "Normalize Data", "Round Values"],
     float: ["Handle Missing Values", "Remove Outliers", "Normalize Data", "Round Values"],
     boolean: ["Convert to Boolean", "Fix Inconsistencies", "Handle Missing"],
-
-    // Date Cleaning (Hierarchical)
     date: {
       "Date Formatting": {
         "Select Date Format": [
@@ -69,16 +67,16 @@ const DataTypeSidebar = ({ selectedType, selectedOp, setSelectedOp }) => {
   return (
     <>
       {/* Sidebar */}
-      <div className="w-60 bg-[#0b1220] text-white border-r border-gray-800 relative shadow-lg overflow-y-auto transition-all duration-500">
+      <div className="w-48 bg-lightBg text-primary border-r border-borderLight relative shadow-lg overflow-y-auto transition-all duration-500">
         {!selectedType ? (
           <div className="absolute inset-0 flex flex-col justify-center items-center opacity-40">
-            <p className="text-gray-400 text-sm italic">
+            <p className="text-primaryHover text-sm italic">
               Select a datatype to view operations
             </p>
           </div>
         ) : (
           <div className="p-4 animate-fadeIn">
-            <h2 className="text-base font-semibold text-gray-300 mb-3 text-center">
+            <h2 className="text-base font-semibold text-primary mb-3 text-center">
               {selectedType.toUpperCase()} Operations
             </h2>
 
@@ -88,11 +86,11 @@ const DataTypeSidebar = ({ selectedType, selectedOp, setSelectedOp }) => {
                 <button
                   key={op}
                   onClick={() => handleOperationClick(op)}
-                  className={`w-full text-left px-4 py-2 rounded-xl text-sm font-medium border border-gray-700 backdrop-blur-sm mb-2 transition-all duration-300 
+                  className={`w-full text-left px-4 py-2 rounded-xl text-sm font-medium border border-borderLight mb-2 transition-all duration-300 
                   ${
                     selectedOp === op
-                      ? "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md"
-                      : "bg-[#162032] text-gray-300 hover:bg-blue-800/60"
+                      ? "bg-accentBlue text-primary shadow-md"
+                      : "bg-lightBg text-primaryHover hover:bg-accentBlue/10"
                   }`}
                 >
                   {op}
@@ -105,7 +103,7 @@ const DataTypeSidebar = ({ selectedType, selectedOp, setSelectedOp }) => {
                 <div key={section} className="mb-3">
                   <button
                     onClick={() => toggleSection(section)}
-                    className="w-full flex justify-between items-center px-3 py-2 bg-[#162032] hover:bg-blue-800/50 text-sm font-semibold rounded-lg border border-gray-700"
+                    className="w-full flex justify-between items-center px-3 py-2 bg-lightBg hover:bg-accentBlue/10 text-sm font-semibold rounded-lg border border-borderLight"
                   >
                     {section}
                     {expandedSections[section] ? (
@@ -118,18 +116,18 @@ const DataTypeSidebar = ({ selectedType, selectedOp, setSelectedOp }) => {
                   {expandedSections[section] &&
                     Object.entries(subOps).map(([subSection, ops]) => (
                       <div key={subSection} className="ml-4 mt-2">
-                        <p className="text-gray-400 text-xs font-semibold mb-1">
+                        <p className="text-primaryHover text-xs font-semibold mb-1">
                           {subSection}
                         </p>
                         {ops.map((op) => (
                           <button
                             key={op}
                             onClick={() => handleOperationClick(op)}
-                            className={`w-full text-left px-3 py-1.5 mb-1 rounded-md text-sm border border-gray-700 transition-all duration-300 
+                            className={`w-full text-left px-3 py-1.5 mb-1 rounded-md text-sm border border-borderLight transition-all duration-300 
                             ${
                               selectedOp === op
-                                ? "bg-blue-600 text-white shadow-md"
-                                : "bg-[#1a2538] text-gray-300 hover:bg-blue-800/40"
+                                ? "bg-accentBlue text-primary shadow-md"
+                                : "bg-lightBg text-primaryHover hover:bg-accentBlue/10"
                             }`}
                           >
                             {op}
@@ -145,23 +143,23 @@ const DataTypeSidebar = ({ selectedType, selectedOp, setSelectedOp }) => {
 
       {/* Popup */}
       {showPopup && (
-        <div className="fixed inset-0 bg-black/60 flex justify-center items-center z-50 backdrop-blur-sm">
-          <div className="bg-[#1e293b] p-6 rounded-2xl w-[420px] text-white shadow-2xl relative transition-all duration-300 animate-fadeIn">
+        <div className="fixed inset-0 bg-black/30 flex justify-center items-center z-50 backdrop-blur-sm">
+          <div className="bg-lightBg p-6 rounded-2xl w-[420px] text-primary shadow-2xl relative transition-all duration-300 animate-fadeIn">
             <button
               onClick={() => setShowPopup(false)}
-              className="absolute top-3 right-3 text-gray-400 hover:text-white transition"
+              className="absolute top-3 right-3 text-primaryHover hover:text-primary transition"
             >
               <X size={20} />
             </button>
-            <h3 className="text-lg font-semibold mb-4 border-b border-gray-700 pb-2">
+            <h3 className="text-lg font-semibold mb-4 border-b border-borderLight pb-2">
               {selectedOp}
             </h3>
-            <p className="text-sm text-gray-300 mb-4">
+            <p className="text-sm text-primaryHover mb-4">
               Perform operation for{" "}
-              <span className="font-semibold text-blue-400">{selectedType}</span> type.
+              <span className="font-semibold text-accentBlue">{selectedType}</span> type.
             </p>
-            <div className="bg-gray-800 p-4 rounded-lg text-center">
-              <p className="text-gray-400 italic">
+            <div className="bg-lightBg border border-borderLight p-4 rounded-lg text-center">
+              <p className="text-primaryHover italic">
                 Operation interface will appear here...
               </p>
             </div>

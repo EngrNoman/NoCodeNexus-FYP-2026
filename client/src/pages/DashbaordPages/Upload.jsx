@@ -16,17 +16,14 @@ export default function Upload({
   const [errorMsg, setErrorMsg] = useState("");
   const navigate = useNavigate();
 
-  // 📌 Handle new files with validation
   const handleFiles = (fileList) => {
     const chosen = Array.from(fileList);
-
     const invalidFiles = chosen.filter(
       (file) =>
         !accepted.includes(
           file.name.slice(file.name.lastIndexOf(".")).toLowerCase()
         )
     );
-
     if (invalidFiles.length > 0) {
       setErrorMsg(
         `⚠️ Invalid file type: ${invalidFiles
@@ -35,20 +32,15 @@ export default function Upload({
       );
       return;
     }
-
     setErrorMsg("");
     setFiles((prev) => (allowMultiple ? [...prev, ...chosen] : [chosen[0]]));
   };
 
-  const removeFile = (idx) =>
-    setFiles((prev) => prev.filter((_, i) => i !== idx));
-
+  const removeFile = (idx) => setFiles((prev) => prev.filter((_, i) => i !== idx));
   const handleBrowse = () => inputRef.current?.click();
 
-  // 📌 Upload handler
   const handleUpload = async () => {
     if (!files.length) return;
-
     setUploading(true);
     try {
       const token = localStorage.getItem("token");
@@ -57,11 +49,9 @@ export default function Upload({
         setUploading(false);
         return;
       }
-
       for (const file of files) {
         const formData = new FormData();
         formData.append("file", file);
-
         const res = await axios.post(
           "http://localhost:5000/api/files/upload",
           formData,
@@ -73,41 +63,32 @@ export default function Upload({
             withCredentials: true,
           }
         );
-
-        const fileId = res.data.file._id;
-        navigate(`/dashboard/preview/${fileId}`); // ✅ fixed path
+        navigate(`/dashboard/preview/${res.data.file._id}`);
       }
-
       setFiles([]);
       fetchRecentFiles();
     } catch (err) {
       console.error("❌ Upload error:", err);
-      setErrorMsg(
-        "❌ Upload failed: " + (err.response?.data?.error || err.message)
-      );
+      setErrorMsg("❌ Upload failed: " + (err.response?.data?.error || err.message));
     } finally {
       setUploading(false);
     }
   };
 
-  // 📌 Fetch recent files
   const fetchRecentFiles = async () => {
     try {
       const token = localStorage.getItem("token");
       if (!token) return;
-
       const res = await axios.get("http://localhost:5000/api/files/recent", {
         headers: { Authorization: `Bearer ${token}` },
         withCredentials: true,
       });
-
       setRecentFiles(Array.isArray(res.data) ? res.data : res.data.files || []);
     } catch (err) {
       console.error("❌ Fetch recent files error:", err);
     }
   };
 
-  // ✅ Delete file handler
   const handleDelete = async (id) => {
     try {
       const token = localStorage.getItem("token");
@@ -115,18 +96,13 @@ export default function Upload({
         alert("⚠️ Please login first.");
         return;
       }
-
       await axios.delete(`http://localhost:5000/api/files/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-
-      // UI refresh
       setRecentFiles((prev) => prev.filter((f) => f._id !== id));
     } catch (err) {
       console.error("❌ Error deleting file:", err);
-      alert(
-        "❌ Delete failed: " + (err.response?.data?.message || err.message)
-      );
+      alert("❌ Delete failed: " + (err.response?.data?.message || err.message));
     }
   };
 
@@ -135,14 +111,14 @@ export default function Upload({
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-start bg-darkblue p-6 relative">
-      {/* 🔹 Error message */}
+    <div className="min-h-screen flex flex-col items-center justify-start bg-lightBg p-6 relative text-primary">
+      {/* Error message */}
       {errorMsg && (
-        <div className="absolute top-4 right-4 bg-red-500 text-white px-4 py-2 rounded shadow-lg max-w-sm z-[9999] flex items-center">
+        <div className="absolute top-4 right-4 bg-red-500 text-lightBg px-4 py-2 rounded shadow-lg max-w-sm z-[9999] flex items-center">
           <span>{errorMsg}</span>
           <button
             onClick={() => setErrorMsg("")}
-            className="ml-3 font-bold text-white/80 hover:text-white"
+            className="ml-3 font-bold text-lightBg/80 hover:text-lightBg"
           >
             <X className="w-5 h-5" />
           </button>
@@ -150,26 +126,21 @@ export default function Upload({
       )}
 
       {/* Upload card */}
-      <Card className="w-full max-w-2xl p-2">
+      <Card className="w-full max-w-2xl p-2 border border-borderLight bg-lightBg">
         <CardContent className="p-8">
           <div
             onClick={handleBrowse}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
-              if (e.dataTransfer.files.length) {
-                handleFiles(e.dataTransfer.files);
-              }
+              if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
             }}
-            className="cursor-pointer rounded-2xl border-2 border-dashed border-white/40 p-12 flex flex-col items-center justify-center text-center hover:border-blue-400/70 hover:bg-white/5 transition-all duration-300"
+            className="cursor-pointer rounded-2xl border-2 border-dashed border-borderLight p-12 flex flex-col items-center justify-center text-center hover:border-accentBlue/70 transition-all duration-300"
           >
-            <UploadCloud className="w-12 h-12 mb-4 text-white/80" />
-            <p className="text-lg font-medium text-white">
-              Drag & drop your files
-            </p>
-            <p className="text-sm text-white/70 mt-1">
-              or <span className="text-blue-400 font-medium">browse</span> to
-              upload
+            <UploadCloud className="w-12 h-12 mb-4 text-primaryHover" />
+            <p className="text-lg font-medium">{files.length === 0 ? "Drag & drop your files" : `${files.length} file(s) selected`}</p>
+            <p className="text-sm text-primaryHover mt-1">
+              or <span className="text-accentBlue font-medium">browse</span> to upload
             </p>
             <input
               ref={inputRef}
@@ -187,14 +158,12 @@ export default function Upload({
               {files.map((f, idx) => (
                 <div
                   key={idx}
-                  className="flex justify-between items-center p-4 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 transition"
+                  className="flex justify-between items-center p-4 rounded-xl border border-borderLight bg-primaryHover/5 hover:bg-primaryHover/10 transition"
                 >
-                  <p className="text-sm font-medium text-white truncate">
-                    {f.name}
-                  </p>
+                  <p className="text-sm font-medium truncate">{f.name}</p>
                   <button
                     onClick={() => removeFile(idx)}
-                    className="text-white/60 hover:text-red-400 transition"
+                    className="text-primaryHover/60 hover:text-red-500 transition"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -208,14 +177,14 @@ export default function Upload({
             <div className="mt-8 flex justify-end gap-3">
               <Button
                 variant="outline"
-                className="bg-transparent text-white border border-white/30 hover:bg-white/10 transition"
+                className="bg-transparent text-primary border border-borderLight hover:bg-primaryHover/10 transition"
                 onClick={() => setFiles([])}
               >
                 Clear
               </Button>
               <Button
                 disabled={uploading}
-                className="bg-blue-600 text-white hover:bg-blue-700 shadow-md hover:shadow-lg transition"
+                className="bg-primary text-lightBg hover:bg-primaryHover shadow-md hover:shadow-lg transition"
                 onClick={handleUpload}
               >
                 {uploading ? "Uploading..." : "Upload"}
@@ -226,30 +195,28 @@ export default function Upload({
       </Card>
 
       {/* Divider */}
-      <div className="w-full max-w-2xl my-8 border-t border-white/20"></div>
+      <div className="w-full max-w-2xl my-8 border-t border-borderLight"></div>
 
       {/* Recent files */}
-      <Card className="w-full max-w-2xl">
+      <Card className="w-full max-w-2xl border border-borderLight bg-lightBg">
         <CardContent className="p-6">
-          <h2 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
-            <Clock className="w-5 h-5 text-blue-400" />
+          <h2 className="text-xl font-semibold mb-4 flex items-center gap-2 text-primary">
+            <Clock className="w-5 h-5 text-accentBlue" />
             Recent Files
           </h2>
 
           {recentFiles.length === 0 ? (
-            <p className="text-sm text-white/70">No files uploaded yet.</p>
+            <p className="text-sm text-primaryHover">No files uploaded yet.</p>
           ) : (
             <ul className="space-y-3">
               {recentFiles.map((f) => (
                 <li
                   key={f._id}
-                  className="flex justify-between items-center p-3 rounded-lg border border-white/20 bg-white/5 hover:bg-white/10 transition"
+                  className="flex justify-between items-center p-3 rounded-lg border border-borderLight bg-primaryHover/5 hover:bg-primaryHover/10 transition"
                 >
                   <div>
-                    <p className="text-sm font-medium text-white truncate">
-                      {f.originalName}
-                    </p>
-                    <p className="text-xs text-white/60">
+                    <p className="text-sm font-medium truncate">{f.originalName}</p>
+                    <p className="text-xs text-primaryHover">
                       {new Date(f.createdAt).toLocaleString()}
                     </p>
                   </div>
@@ -257,15 +224,14 @@ export default function Upload({
                   <div className="flex items-center gap-2">
                     <Button
                       size="sm"
-                      className="bg-blue-500 text-white hover:bg-blue-600"
+                      className="bg-primary text-lightBg hover:bg-primaryHover"
                       onClick={() => navigate(`/dashboard/preview/${f._id}`)}
                     >
                       Open
                     </Button>
 
-                    {/* ❌ Delete recent file */}
-                    <button onClick={() => handleDelete(f._id)} className="">
-                      <X className="w-4 h-4 text-gray-400 hover:text-gray-500" />
+                    <button onClick={() => handleDelete(f._id)}>
+                      <X className="w-4 h-4 text-primaryHover hover:text-red-500" />
                     </button>
                   </div>
                 </li>

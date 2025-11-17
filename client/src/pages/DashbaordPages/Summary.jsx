@@ -59,23 +59,25 @@ const Summary = () => {
 
     if (fileId) fetchSummary();
   }, [fileId]);
-  if (!fileId) return <p className="p-6 text-red-500 ">Oops ! There is no file selected for summary.</p>
-  if (loading) return <p className="p-6">Loading summary...</p>;
-  if (error) return <p className="p-6 text-red-500">{error}</p>;
+
+  if (!fileId)
+    return (
+      <p className="p-6 text-primary">Oops! There is no file selected for summary.</p>
+    );
+  if (loading) return <p className="p-6 text-primary">Loading summary...</p>;
+  if (error) return <p className="p-6 text-primary">{error}</p>;
 
   const { basic_info, column_overview, data_quality, quick_visualization } =
     summary;
 
-  // Pie chart from missing values
   const pieData = Object.entries(quick_visualization.missing_values).map(
     ([name, value]) => ({
       name,
       value,
-      color: value > 0 ? "#ef4444" : "#22c55e", // red if missing > 0 else green
+      color: value > 0 ? "#ef4444" : "#22c55e", // red/green for missing values
     })
   );
 
-  // Bar chart from data types
   const barData = Object.entries(quick_visualization.data_types).map(
     ([dtype, count]) => ({
       name: dtype,
@@ -83,7 +85,6 @@ const Summary = () => {
     })
   );
 
-  // Custom Pie Label
   const renderCustomLabel = ({
     cx,
     cy,
@@ -95,12 +96,11 @@ const Summary = () => {
     const radius = innerRadius + (outerRadius - innerRadius) * 0.6;
     const x = cx + radius * Math.cos(-midAngle * (Math.PI / 180));
     const y = cy + radius * Math.sin(-midAngle * (Math.PI / 180));
-
     return (
       <text
         x={x}
         y={y}
-        fill="white"
+        fill="#4b4a48"
         textAnchor="middle"
         dominantBaseline="central"
         className="text-xs sm:text-sm"
@@ -111,7 +111,7 @@ const Summary = () => {
   };
 
   return (
-    <div className="p-6 space-y-8">
+    <div className="p-6 space-y-8 bg-lightBg text-primary">
       <h2 className="text-xl font-bold mb-4">📊 Dataset Summary</h2>
 
       {/* Section 1: Basic Info */}
@@ -119,10 +119,10 @@ const Summary = () => {
         {Object.entries(basic_info).map(([key, value], idx) => (
           <Card
             key={idx}
-            className="rounded-xl shadow bg-gray-900 text-white p-2"
+            className="rounded-xl shadow bg-lightBg text-primary border border-borderLight p-2"
           >
             <CardHeader className="p-2">
-              <CardTitle className="text-xs sm:text-sm text-gray-400">
+              <CardTitle className="text-xs sm:text-sm text-primaryHover">
                 {key.replace("_", " ")}
               </CardTitle>
             </CardHeader>
@@ -136,26 +136,24 @@ const Summary = () => {
       {/* Section 2: Column Overview */}
       <div>
         <h3 className="text-lg font-semibold mb-2">Column Overview</h3>
-        <table className="w-full border-collapse border border-gray-700 text-xs sm:text-sm">
-          <thead className="bg-gray-800 text-white">
+        <table className="w-full border-collapse border border-borderLight text-xs sm:text-sm">
+          <thead className="bg-lightBg text-primary border border-borderLight">
             <tr>
-              <th className="p-2 border border-gray-700">Name</th>
-              <th className="p-2 border border-gray-700">Type</th>
-              <th className="p-2 border border-gray-700">Missing %</th>
-              <th className="p-2 border border-gray-700">Unique Count</th>
+              <th className="p-2 border border-borderLight">Name</th>
+              <th className="p-2 border border-borderLight">Type</th>
+              <th className="p-2 border border-borderLight">Missing %</th>
+              <th className="p-2 border border-borderLight">Unique Count</th>
             </tr>
           </thead>
           <tbody>
             {column_overview.map((col, idx) => (
-              <tr key={idx} className="bg-gray-900 text-gray-200">
-                <td className="p-2 border border-gray-700">{col.name}</td>
-                <td className="p-2 border border-gray-700">{col.dtype}</td>
-                <td className="p-2 border border-gray-700">
+              <tr key={idx} className="bg-lightBg text-primaryHover border border-borderLight">
+                <td className="p-2 border border-borderLight">{col.name}</td>
+                <td className="p-2 border border-borderLight">{col.dtype}</td>
+                <td className="p-2 border border-borderLight">
                   {col.missing_percent.toFixed(2)}%
                 </td>
-                <td className="p-2 border border-gray-700">
-                  {col.unique_count}
-                </td>
+                <td className="p-2 border border-borderLight">{col.unique_count}</td>
               </tr>
             ))}
           </tbody>
@@ -165,54 +163,48 @@ const Summary = () => {
       {/* Section 3: Data Quality */}
       <div className="space-y-3">
         <h3 className="text-lg font-semibold mb-2">Data Quality Checks</h3>
-        <Card className="rounded-xl shadow bg-gray-900 text-white">
+        <Card className="rounded-xl shadow bg-lightBg text-primary border border-borderLight">
           <CardHeader className="p-2">
-            <CardTitle className="text-xs text-gray-400">
-              Missing Overall (%)
-            </CardTitle>
+            <CardTitle className="text-xs text-primaryHover">Missing Overall (%)</CardTitle>
           </CardHeader>
           <CardContent className="p-2">
-            <p className="text-base font-semibold">
-              {data_quality.missing_overall.toFixed(2)}%
-            </p>
+            <p className="text-base font-semibold">{data_quality.missing_overall.toFixed(2)}%</p>
           </CardContent>
         </Card>
-        <Card className="rounded-xl shadow bg-gray-900 text-white">
+        <Card className="rounded-xl shadow bg-lightBg text-primary border border-borderLight">
           <CardHeader className="p-2">
-            <CardTitle className="text-xs text-gray-400">Duplicate Rows</CardTitle>
+            <CardTitle className="text-xs text-primaryHover">Duplicate Rows</CardTitle>
           </CardHeader>
           <CardContent className="p-2">
-            <p className="text-base font-semibold">
-              {data_quality.duplicate_rows}
-            </p>
+            <p className="text-base font-semibold">{data_quality.duplicate_rows}</p>
           </CardContent>
         </Card>
       </div>
 
       {/* Section 4: Charts */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Bar Chart (Data Types) */}
-        <Card className="rounded-xl shadow bg-gray-900 text-white">
+        {/* Bar Chart */}
+        <Card className="rounded-xl shadow bg-lightBg text-primary border border-borderLight">
           <CardHeader className="p-2">
-            <CardTitle className="text-sm">Data Types Distribution</CardTitle>
+            <CardTitle className="text-sm text-primary">Data Types Distribution</CardTitle>
           </CardHeader>
           <CardContent className="h-56 sm:h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={barData}>
-                <XAxis dataKey="name" stroke="#ccc" />
-                <YAxis stroke="#ccc" />
+                <XAxis dataKey="name" stroke="#4b4a48" />
+                <YAxis stroke="#4b4a48" />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="value" fill="#3b82f6" />
+                <Bar dataKey="value" fill="#4b4a48" />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
-        {/* Pie Chart (Missing Values) */}
-        <Card className="rounded-xl shadow bg-gray-900 text-white">
+        {/* Pie Chart */}
+        <Card className="rounded-xl shadow bg-lightBg text-primary border border-borderLight">
           <CardHeader className="p-2">
-            <CardTitle className="text-sm">Missing Values per Column</CardTitle>
+            <CardTitle className="text-sm text-primary">Missing Values per Column</CardTitle>
           </CardHeader>
           <CardContent className="h-56 sm:h-64 text-sm">
             <ResponsiveContainer width="100%" height="100%">
@@ -237,21 +229,19 @@ const Summary = () => {
         </Card>
       </div>
 
-      {/* Back button */}
+      {/* Buttons */}
       <div className="mt-6 flex flex-wrap gap-4">
-        {/* Back Button */}
         <Button
-          className="border border-white text-white bg-transparent 
-                 hover:bg-white hover:text-darkblue px-6 py-2 rounded-lg transition-all"
+          className="border border-borderLight text-primary bg-transparent 
+                     hover:bg-primary hover:text-lightBg px-6 py-2 rounded-lg transition-all"
           onClick={() => navigate("/dashboard/upload")}
         >
           Back to Upload
         </Button>
 
-        {/* Move to Cleaning Button */}
         <Button
-          className="border border-blue-400 text-blue-400 bg-transparent 
-                 hover:bg-blue-500 hover:text-white px-6 py-2 rounded-lg transition-all"
+          className="border border-white text-white bg-primary 
+                     hover:bg-primaryHover hover:text-lightBg px-6 py-2 rounded-lg transition-all"
           onClick={() => navigate(`/dashboard/missing/${fileId}`)}
         >
           Move to Data Cleaning

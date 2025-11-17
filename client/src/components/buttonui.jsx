@@ -10,9 +10,10 @@ export const Button = React.forwardRef(
       "inline-flex items-center justify-center rounded-xl font-medium transition focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none";
 
     const variants = {
-      default: "bg-black text-white hover:bg-black/90",
-      outline:
-        "bg-white border border-neutral-300 text-black hover:bg-neutral-100",
+      default: "bg-white text-black hover:bg-gray-100",
+      outline: "bg-lightBg border border-gray-300 text-black hover:bg-gray-50",
+      primary: "bg-blue-600 text-white hover:bg-blue-700",
+      secondary: "bg-gray-200 text-black hover:bg-gray-300",
     };
 
     const sizes = {

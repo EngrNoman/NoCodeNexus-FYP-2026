@@ -19,7 +19,6 @@ const Cleaning = () => {
 
   const dataTypes = ["string", "int", "float", "date", "boolean"];
 
-  // Fetch preview data
   useEffect(() => {
     const fetchPreviewData = async () => {
       if (!fileId) return;
@@ -52,7 +51,6 @@ const Cleaning = () => {
     fetchPreviewData();
   }, [fileId]);
 
-  // 🔹 Handle data type update (backend integration)
   const handleUpdateDtype = async () => {
     if (!fileId || !selectedType) return;
     try {
@@ -96,7 +94,7 @@ const Cleaning = () => {
   };
 
   return (
-    <div className="flex h-screen bg-[#1e293b] text-white">
+    <div className="flex h-screen bg-lightBg text-primary">
       {/* Sidebar */}
       <DataTypeSidebar
         selectedType={selectedType}
@@ -108,7 +106,7 @@ const Cleaning = () => {
       <div className="flex-1 p-6 overflow-auto relative">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold text-gray-100 tracking-wide">
+          <h1 className="text-2xl font-bold text-primary tracking-wide">
             Data Cleaning
           </h1>
 
@@ -116,23 +114,22 @@ const Cleaning = () => {
           <div className="relative">
             <button
               onClick={() => setShowDropdown(!showDropdown)}
-              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 transition px-4 py-2 rounded-lg text-sm font-semibold"
+              className="flex items-center gap-2 bg-primary hover:bg-primaryHover transition px-4 py-2 rounded-lg text-sm font-semibold text-lightBg"
             >
               {selectedType ? `Type: ${selectedType}` : "Select Data Type"}
               <ChevronDown size={16} />
             </button>
 
             {showDropdown && (
-              <div className="absolute right-0 mt-2 w-40 bg-[#0f172a] border border-gray-700 rounded-lg shadow-lg z-20">
+              <div className="absolute right-0 mt-2 w-40 bg-lightBg border border-borderLight rounded-lg shadow-lg z-20">
                 {dataTypes.map((type) => (
                   <button
                     key={type}
                     onClick={() => handleSelectType(type)}
-                    className={`w-full text-left px-4 py-2 text-sm capitalize hover:bg-blue-700 transition ${
-                      selectedType === type
-                        ? "bg-blue-600 text-white"
-                        : "text-gray-200"
-                    }`}
+                    className={`w-full text-left px-4 py-2 text-sm capitalize transition 
+                      ${selectedType === type
+                        ? "bg-primary text-lightBg"
+                        : "text-primaryHover hover:bg-primary/10"}`}
                   >
                     {type}
                   </button>
@@ -144,34 +141,30 @@ const Cleaning = () => {
 
         {/* Info Bar */}
         {(selectedType || selectedColumn || selectedOp) && (
-          <div className="p-4 bg-[#334155] border border-gray-700 rounded-md mb-5 shadow-sm">
+          <div className="p-4 bg-lightBg border border-borderLight rounded-md mb-5 shadow-sm">
             {selectedColumn && (
-              <p className="text-sm text-gray-300">
+              <p className="text-sm text-primaryHover">
                 Selected Column:{" "}
-                <span className="font-medium text-blue-400">
-                  {selectedColumn}
-                </span>
+                <span className="font-medium text-primary">{selectedColumn}</span>
               </p>
             )}
             {selectedType && (
-              <p className="text-sm text-gray-300">
+              <p className="text-sm text-primaryHover">
                 Data Type:{" "}
-                <span className="font-medium text-blue-400">
-                  {selectedType}
-                </span>
+                <span className="font-medium text-primary">{selectedType}</span>
               </p>
             )}
             {selectedOp && (
-              <p className="text-sm text-gray-300">
+              <p className="text-sm text-primaryHover">
                 Operation:{" "}
-                <span className="font-medium text-blue-400">{selectedOp}</span>
+                <span className="font-medium text-primary">{selectedOp}</span>
               </p>
             )}
 
             {selectedType && (
               <button
                 onClick={handleUpdateDtype}
-                className="mt-3 px-4 py-2 bg-darkblue text-white hover:border-white border rounded-md text-sm font-semibold"
+                className="mt-3 px-4 py-2 border border-borderLight bg-transparent text-primary hover:bg-primary hover:text-lightBg rounded-md text-sm font-semibold transition"
               >
                 Apply Data Type
               </button>

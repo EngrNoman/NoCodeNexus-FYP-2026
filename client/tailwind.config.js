@@ -4,12 +4,17 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  // tailwind.config.js
   theme: {
     extend: {
       colors: {
-        darkblue: '#0c1832', // You can name it anything
+        primary: '#4b4a48',
+        primaryHover: '#353533',
+        lightBg: '#FFFFFF',
+        borderLight: '#2B2B2B',
       },
     },
   },
+
   plugins: [],
-}
+};

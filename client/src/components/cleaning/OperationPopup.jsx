@@ -3,23 +3,30 @@ import { X } from "lucide-react";
 
 const OperationPopup = ({ selectedOp, selectedType, onClose }) => {
   return (
-    <div className="fixed inset-0 bg-black/60 flex justify-center items-center z-50 backdrop-blur-sm">
-      <div className="bg-[#1e293b] p-6 rounded-2xl w-[420px] text-white shadow-2xl relative transition-all duration-300 animate-fadeIn">
+    <div className="fixed inset-0 bg-black/30 flex justify-center items-center z-50 backdrop-blur-sm">
+      <div className="bg-lightBg p-6 rounded-2xl w-[420px] text-primary shadow-2xl relative transition-all duration-300 animate-fadeIn border border-borderLight">
+        {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 text-gray-400 hover:text-white transition"
+          className="absolute top-3 right-3 text-primaryHover hover:text-primary transition"
         >
           <X size={20} />
         </button>
-        <h3 className="text-lg font-semibold mb-4 border-b border-gray-700 pb-2">
+
+        {/* Title */}
+        <h3 className="text-lg font-semibold mb-4 border-b border-borderLight pb-2">
           {selectedOp}
         </h3>
-        <p className="text-sm text-gray-300 mb-4">
+
+        {/* Description */}
+        <p className="text-sm text-primaryHover mb-4">
           Perform operation for{" "}
-          <span className="font-semibold text-blue-400">{selectedType}</span> type.
+          <span className="font-semibold text-accentBlue">{selectedType}</span> type.
         </p>
-        <div className="bg-gray-800 p-4 rounded-lg text-center">
-          <p className="text-gray-400 italic">
+
+        {/* Placeholder content */}
+        <div className="bg-lightBg border border-borderLight p-4 rounded-lg text-center">
+          <p className="text-primaryHover italic">
             Operation interface will appear here...
           </p>
         </div>

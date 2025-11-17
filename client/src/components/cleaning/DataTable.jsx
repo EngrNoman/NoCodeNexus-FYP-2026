@@ -1,20 +1,15 @@
 import React, { useState } from "react";
 
-const DataTable = ({
-  tableData,
-  loading,
-  error,
-  selectedColumn,
-  setSelectedColumn,
-}) => {
+const DataTable = ({ tableData, loading, error, selectedColumn, setSelectedColumn }) => {
   const [selectAll, setSelectAll] = useState(false);
+  const [hoverColumn, setHoverColumn] = useState(""); // Track hovered column
 
   if (loading)
-    return <div className="text-gray-400 text-sm">Loading table...</div>;
+    return <div className="text-primaryHover text-sm">Loading table...</div>;
   if (error)
-    return <div className="text-red-400 text-sm">Error: {error}</div>;
+    return <div className="text-red-500 text-sm">Error: {error}</div>;
   if (!tableData || tableData.length === 0)
-    return <div className="text-gray-400 text-sm">No data available</div>;
+    return <div className="text-primaryHover text-sm">No data available</div>;
 
   const headers = Object.keys(tableData[0]);
 
@@ -33,33 +28,39 @@ const DataTable = ({
   };
 
   return (
-    <div className="overflow-auto border border-gray-700 rounded-lg shadow-md">
-      <div className="flex justify-between items-center bg-[#0f172a] p-3 border-b border-gray-700">
-        <h2 className="text-sm font-semibold text-gray-200">Data Preview</h2>
+    <div className="overflow-auto border border-borderLight rounded-lg shadow-md bg-lightBg">
+      {/* Header */}
+      <div className="flex justify-between items-center p-3 border-b border-borderLight bg-lightBg">
+        <h2 className="text-sm font-semibold text-primary">Data Preview</h2>
         <button
           onClick={handleSelectAll}
-          className={`text-xs px-3 py-1 rounded-md border ${
+          className={`text-xs px-3 py-1 rounded-md border transition ${
             selectAll
-              ? "bg-blue-600 border-blue-600"
-              : "border-gray-600 hover:border-blue-500"
+              ? "bg-accentBlue border-accentBlue text-primary"
+              : "border-borderLight text-primaryHover hover:border-accentBlue"
           }`}
         >
           {selectAll ? "Unselect All" : "Select Whole Table"}
         </button>
       </div>
 
-      <table className="min-w-full text-sm text-left text-gray-300">
-        <thead className="bg-[#1e293b] border-b border-gray-700">
+      {/* Table */}
+      <table className="min-w-full text-sm text-left text-primaryHover">
+        <thead className="bg-lightBg border-b border-borderLight">
           <tr>
             {headers.map((col) => (
               <th
                 key={col}
-                className={`px-4 py-2 font-semibold cursor-pointer transition ${
-                  selectedColumn === col
-                    ? "bg-blue-700 text-white"
-                    : "hover:bg-[#334155]"
-                }`}
                 onClick={() => handleColumnClick(col)}
+                onMouseEnter={() => setHoverColumn(col)}
+                onMouseLeave={() => setHoverColumn("")}
+                className={`px-4 py-2 font-semibold cursor-pointer transition ${
+                  selectAll || selectedColumn === col
+                    ? "bg-accentBlue text-primary"
+                    : hoverColumn === col
+                    ? "bg-accentBlue/10 text-primaryHover"
+                    : "hover:bg-accentBlue/10 text-primaryHover"
+                }`}
               >
                 {col}
               </th>
@@ -68,14 +69,21 @@ const DataTable = ({
         </thead>
         <tbody>
           {tableData.slice(0, 50).map((row, idx) => (
-            <tr key={idx} className="border-b border-gray-700">
+            <tr
+              key={idx}
+              className={`border-b border-borderLight ${
+                idx % 2 === 0 ? "bg-lightBg" : "bg-[#f5f5f5]"
+              }`}
+            >
               {headers.map((col) => (
                 <td
                   key={col}
-                  className={`px-4 py-2 ${
+                  className={`px-4 py-2 transition ${
                     selectAll || selectedColumn === col
-                      ? "bg-[#334155]"
-                      : "bg-[#0f172a]"
+                      ? "bg-accentBlue/20 text-primary"
+                      : hoverColumn === col
+                      ? "bg-accentBlue/10 text-primary"
+                      : "text-primary"
                   }`}
                 >
                   {String(row[col])}

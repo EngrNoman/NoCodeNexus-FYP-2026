@@ -1,10 +1,10 @@
 import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom"; // ✅ Link added
+import { useNavigate, Link } from "react-router-dom"; 
 import { FcGoogle } from "react-icons/fc";
 
 const Signup = () => {
   const [form, setForm] = useState({ name: "", email: "", password: "" });
-  const [loading, setLoading] = useState(false); // ✅ Loader state
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -23,13 +23,9 @@ const Signup = () => {
       });
 
       const data = await res.json();
-      console.log("Response:", data);
 
       if (res.ok && data.token) {
-        // ✅ Token save karo localStorage me
         localStorage.setItem("token", data.token);
-
-        // ✅ Dashboard par redirect
         navigate("/dashboard");
       } else {
         alert(data.message || "Signup failed. Try again.");
@@ -43,8 +39,8 @@ const Signup = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-[#f9f9fb]">
-      <div className="bg-darkblue text-white rounded-2xl shadow-lg p-8 w-full max-w-md">
+    <div className="flex items-center justify-center min-h-screen bg-lightBg px-4">
+      <div className="bg-lightBg text-primary rounded-2xl shadow-lg p-8 w-full max-w-md border border-borderLight">
         <h2 className="text-2xl font-bold text-center mb-6">Create Account</h2>
 
         {/* Form */}
@@ -56,7 +52,7 @@ const Signup = () => {
             value={form.name}
             onChange={handleChange}
             required
-            className="w-full px-4 py-2 bg-transparent border border-white/60 rounded-lg focus:outline-none focus:ring-2 focus:ring-white placeholder-white/70"
+            className="w-full px-4 py-2 bg-lightBg border border-borderLight rounded-lg placeholder-primaryHover text-primary focus:outline-none focus:ring-2 focus:ring-accentBlue focus:border-accentBlue transition"
           />
           <input
             type="email"
@@ -65,7 +61,7 @@ const Signup = () => {
             value={form.email}
             onChange={handleChange}
             required
-            className="w-full px-4 py-2 bg-transparent border border-white/60 rounded-lg focus:outline-none focus:ring-2 focus:ring-white placeholder-white/70"
+            className="w-full px-4 py-2 bg-lightBg border border-borderLight rounded-lg placeholder-primaryHover text-primary focus:outline-none focus:ring-2 focus:ring-accentBlue focus:border-accentBlue transition"
           />
           <input
             type="password"
@@ -74,15 +70,15 @@ const Signup = () => {
             value={form.password}
             onChange={handleChange}
             required
-            className="w-full px-4 py-2 bg-transparent border border-white/60 rounded-lg focus:outline-none focus:ring-2 focus:ring-white placeholder-white/70"
+            className="w-full px-4 py-2 bg-lightBg border border-borderLight rounded-lg placeholder-primaryHover text-primary focus:outline-none focus:ring-2 focus:ring-accentBlue focus:border-accentBlue transition"
           />
           <button
             type="submit"
             disabled={loading}
-            className={`w-full font-semibold py-2 rounded-lg transition ${
+            className={`w-full font-semibold bg-primary py-2 rounded-lg transition ${
               loading
-                ? "bg-gray-400 cursor-not-allowed"
-                : "bg-white text-darkblue hover:bg-gray-200"
+                ? "bg-gray-300 cursor-not-allowed text-primaryHover"
+                : "bg-accentBlue text-lightBg hover:bg-primaryHover hover:shadow-md"
             }`}
           >
             {loading ? "Signing Up..." : "Sign Up"}
@@ -91,22 +87,22 @@ const Signup = () => {
 
         {/* Divider */}
         <div className="flex items-center my-4">
-          <hr className="flex-1 border-gray-300" />
-          <span className="px-2 text-gray-300">or</span>
-          <hr className="flex-1 border-gray-300" />
+          <hr className="flex-1 border-borderLight" />
+          <span className="px-2 text-primaryHover text-sm">or</span>
+          <hr className="flex-1 border-borderLight" />
         </div>
 
         {/* Continue with Google */}
-        <button className="w-full flex items-center justify-center gap-2 bg-white text-gray-700 py-2 rounded-lg shadow hover:bg-gray-100 transition">
+        <button className="w-full flex items-center justify-center gap-2 bg-lightBg text-primary border border-borderLight py-2 rounded-lg shadow hover:bg-gray-100 transition">
           <FcGoogle className="text-xl" />
           Continue with Google
         </button>
 
-        <p className="text-center text-sm text-white/80 mt-6">
+        <p className="text-center text-sm text-primaryHover mt-6">
           Already have an account?{" "}
           <Link
             to="/login"
-            className="text-white font-semibold hover:underline"
+            className="text-accentBlue font-semibold hover:underline"
           >
             Login
           </Link>
