@@ -1,5 +1,5 @@
 import React, { forwardRef } from "react";
-import logolight from "../assets/images/unnamed.png.PNG";
+import logolight from "../assets/images/NewLogo.JPG";
 import { navbarLinks } from "../components/index.jsx";
 import PropTypes from "prop-types";
 import { cn } from "../utils/cn.js";
@@ -18,7 +18,7 @@ export const SideBar = forwardRef(({ collapsed }, ref) => {
 >
       {/* Logo Section */}
       <div className="flex items-center gap-x-2 px-4 py-6">
-        <img src={logolight} alt="logo" className="w-10 h-10" />
+        <img src={logolight} alt="logo" className="w-10 h-10 rounded-full" />
         {!collapsed && (
           <p className="text-lg font-bold tracking-wide text-primary">Prepixus</p>
         )}

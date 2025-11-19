@@ -51,7 +51,7 @@ const Cleaning = () => {
     fetchPreviewData();
   }, [fileId]);
 
-  const handleUpdateDtype = async () => {
+   const handleUpdateDtype = async () => {
     if (!fileId || !selectedType) return;
     try {
       const token = localStorage.getItem("token");
@@ -76,11 +76,15 @@ const Cleaning = () => {
 
       console.log("✅ Update Response:", res.data);
       alert("Datatype updated successfully!");
+
+      
     } catch (error) {
       console.error("Error updating data type:", error);
       alert("Failed to update data type.");
     }
   };
+
+
 
   const handleSelectType = (type) => {
     setSelectedType(type);
@@ -179,6 +183,8 @@ const Cleaning = () => {
           error={error}
           selectedColumn={selectedColumn}
           setSelectedColumn={setSelectedColumn}
+          setSelectedType={setSelectedType}   // <-- pass setter
+  setSelectedOp={setSelectedOp}  
         />
       </div>
 

@@ -1,46 +1,54 @@
 import React, { useState, useEffect } from "react";
-import { X, ChevronRight, ChevronDown } from "lucide-react";
+import { ChevronRight, ChevronDown } from "lucide-react";
 
 const DataTypeSidebar = ({ selectedType, selectedOp, setSelectedOp }) => {
   const [showPopup, setShowPopup] = useState(false);
   const [visibleOps, setVisibleOps] = useState([]);
   const [expandedSections, setExpandedSections] = useState({});
 
-  // Default operations for all data types
+  // Detailed operations per your spec
   const operationsByType = {
-    string: ["Remove Extra Spaces", "Convert Case", "Replace Missing", "Fix Typos"],
-    int: ["Handle Missing Values", "Remove Outliers", "Normalize Data", "Round Values"],
-    float: ["Handle Missing Values", "Remove Outliers", "Normalize Data", "Round Values"],
-    boolean: ["Convert to Boolean", "Fix Inconsistencies", "Handle Missing"],
+    int: [
+      "Fill Missing Values",
+      "Remove Outliers",
+      "Fix Invalid Values",
+      "Round Values",
+      "Remove Duplicates (column-based)",
+    ],
+    float: [
+      "Fill Missing Values",
+      "Remove Outliers",
+      "Fix Invalid Values",
+      "Round Values",
+      "Remove Duplicates (column-based)",
+    ],
+    string: [
+      "Fill Missing Values",
+      "Standardize Text",
+      "Fix Invalid Categories",
+      "Remove Duplicates (column-based)",
+    ],
+    boolean: [
+      "Fill Missing Values",
+      "Fix Invalid Values",
+      "Remove Duplicates (column-based)",
+    ],
     date: {
-      "Date Formatting": {
-        "Select Date Format": [
-          "YYYY-MM-DD (ISO Standard)",
-          "DD-MM-YYYY",
-          "MM-DD-YYYY",
-          "DD/MM/YYYY",
-          "MM/DD/YYYY",
-          "YYYY/MM/DD",
-          "Month DD, YYYY (e.g., October 04, 2025)",
-        ],
-      },
-      "Missing Date Handling": {
-        "Fill Missing Dates": [
-          "Forward Fill (use previous date)",
-          "Backward Fill (use next date)",
-          "Fill with Median Date",
-          "Fill with Mean Date",
-          "Fill with Most Frequent Date",
-          "Fill with Custom Date [Manual Input]",
-        ],
-      },
-      "Invalid Date Fixing": {
-        "Replace Invalid Dates": [
-          "Replace with NaT",
-          "Replace with Custom Date",
-          "Replace with Previous Valid Date",
-        ],
-      },
+      "Fill Missing Dates": [
+        "Forward fill",
+        "Backward fill",
+        "Fill with Median Date",
+        "Fill with Mean Date",
+        "Fill with Most Frequent Date",
+        "Fill with Custom Date",
+      ],
+      "Fix Date Format / Invalid Dates": [
+        "Convert to YYYY-MM-DD",
+        "Replace with Custom Date",
+        "Replace with Previous Valid Date",
+        "Replace with NaT",
+      ],
+      "Remove Duplicates": ["Remove rows with duplicate date values"],
     },
   };
 
@@ -80,8 +88,8 @@ const DataTypeSidebar = ({ selectedType, selectedOp, setSelectedOp }) => {
               {selectedType.toUpperCase()} Operations
             </h2>
 
-            {/* For all non-date types */}
-            {selectedType !== "date" &&
+            {/* Handle array types (int, float, string, boolean) */}
+            {Array.isArray(visibleOps) &&
               visibleOps.map((op) => (
                 <button
                   key={op}
@@ -97,9 +105,11 @@ const DataTypeSidebar = ({ selectedType, selectedOp, setSelectedOp }) => {
                 </button>
               ))}
 
-            {/* For date type — hierarchical tree */}
+            {/* Handle object type (date) */}
             {selectedType === "date" &&
-              Object.entries(visibleOps).map(([section, subOps]) => (
+              typeof visibleOps === "object" &&
+              !Array.isArray(visibleOps) &&
+              Object.entries(visibleOps).map(([section, ops]) => (
                 <div key={section} className="mb-3">
                   <button
                     onClick={() => toggleSection(section)}
@@ -114,58 +124,25 @@ const DataTypeSidebar = ({ selectedType, selectedOp, setSelectedOp }) => {
                   </button>
 
                   {expandedSections[section] &&
-                    Object.entries(subOps).map(([subSection, ops]) => (
-                      <div key={subSection} className="ml-4 mt-2">
-                        <p className="text-primaryHover text-xs font-semibold mb-1">
-                          {subSection}
-                        </p>
-                        {ops.map((op) => (
-                          <button
-                            key={op}
-                            onClick={() => handleOperationClick(op)}
-                            className={`w-full text-left px-3 py-1.5 mb-1 rounded-md text-sm border border-borderLight transition-all duration-300 
+                    ops.map((op) => (
+                      <button
+                        key={op}
+                        onClick={() => handleOperationClick(op)}
+                        className={`w-full text-left px-3 py-1.5 mb-1 rounded-md text-sm border border-borderLight transition-all duration-300 
                             ${
                               selectedOp === op
                                 ? "bg-accentBlue text-primary shadow-md"
                                 : "bg-lightBg text-primaryHover hover:bg-accentBlue/10"
                             }`}
-                          >
-                            {op}
-                          </button>
-                        ))}
-                      </div>
+                      >
+                        {op}
+                      </button>
                     ))}
                 </div>
               ))}
           </div>
         )}
       </div>
-
-      {/* Popup */}
-      {showPopup && (
-        <div className="fixed inset-0 bg-black/30 flex justify-center items-center z-50 backdrop-blur-sm">
-          <div className="bg-lightBg p-6 rounded-2xl w-[420px] text-primary shadow-2xl relative transition-all duration-300 animate-fadeIn">
-            <button
-              onClick={() => setShowPopup(false)}
-              className="absolute top-3 right-3 text-primaryHover hover:text-primary transition"
-            >
-              <X size={20} />
-            </button>
-            <h3 className="text-lg font-semibold mb-4 border-b border-borderLight pb-2">
-              {selectedOp}
-            </h3>
-            <p className="text-sm text-primaryHover mb-4">
-              Perform operation for{" "}
-              <span className="font-semibold text-accentBlue">{selectedType}</span> type.
-            </p>
-            <div className="bg-lightBg border border-borderLight p-4 rounded-lg text-center">
-              <p className="text-primaryHover italic">
-                Operation interface will appear here...
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 };

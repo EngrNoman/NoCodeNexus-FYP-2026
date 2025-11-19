@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 
-const DataTable = ({ tableData, loading, error, selectedColumn, setSelectedColumn }) => {
+const DataTable = ({ tableData, loading, error, selectedColumn, setSelectedColumn,setSelectedType,  // <-- new
+  setSelectedOp  }) => {
   const [selectAll, setSelectAll] = useState(false);
   const [hoverColumn, setHoverColumn] = useState(""); // Track hovered column
 
@@ -18,6 +19,9 @@ const DataTable = ({ tableData, loading, error, selectedColumn, setSelectedColum
       setSelectedColumn("");
     } else {
       setSelectedColumn(column);
+      // Reset selected data type & operation when a new column is selected
+    setSelectedType("");  // <-- add this line
+    setSelectedOp("");    // <-- add this line
       setSelectAll(false);
     }
   };

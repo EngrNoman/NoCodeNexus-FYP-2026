@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import logolight from "../../assets/images/unnamed.png.PNG";
+import logolight from "../../assets/images/NewLogo.JPG";
 
 const Header = () => {
   const navigate = useNavigate();
@@ -11,8 +11,8 @@ const Header = () => {
         
         {/* Left: Logo + Name */}
         <div className="flex items-center gap-3">
-          <img src={logolight} alt="logo" className="w-10 h-10" />
-          <span className="font-bold text-2xl text-primary">Prepixus</span>
+          <img src={logolight} alt="logo"  className="w-14 h-14 rounded-full" />
+          
         </div>
 
         {/* Center: Navigation */}
