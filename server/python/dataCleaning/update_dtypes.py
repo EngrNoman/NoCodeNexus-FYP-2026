@@ -47,7 +47,7 @@ def main():
         "int": "int64",
         "float": "float64",
         "str": "object",
-        "datetime": "datetime64[ns]",
+        "date": "datetime64[ns]",
         "bool": "bool"
     }
 
@@ -60,7 +60,7 @@ def main():
 
         if col in df.columns and dtype in type_map:
             try:
-                if dtype == "datetime":
+                if dtype == "date":
                     df[col] = pd.to_datetime(df[col], errors="coerce")
                 else:
                     df[col] = df[col].astype(type_map[dtype])

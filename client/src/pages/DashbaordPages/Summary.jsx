@@ -49,6 +49,7 @@ const Summary = () => {
         }
 
         setSummary(res.data);
+        console.log(res.data);
       } catch (err) {
         console.error("Error fetching summary:", err);
         setError("⚠️ Failed to fetch dataset summary.");
@@ -62,7 +63,9 @@ const Summary = () => {
 
   if (!fileId)
     return (
-      <p className="p-6 text-primary">Oops! There is no file selected for summary.</p>
+      <p className="p-6 text-primary">
+        Oops! There is no file selected for summary.
+      </p>
     );
   if (loading) return <p className="p-6 text-primary">Loading summary...</p>;
   if (error) return <p className="p-6 text-primary">{error}</p>;
@@ -147,13 +150,18 @@ const Summary = () => {
           </thead>
           <tbody>
             {column_overview.map((col, idx) => (
-              <tr key={idx} className="bg-lightBg text-primaryHover border border-borderLight">
+              <tr
+                key={idx}
+                className="bg-lightBg text-primaryHover border border-borderLight"
+              >
                 <td className="p-2 border border-borderLight">{col.name}</td>
                 <td className="p-2 border border-borderLight">{col.dtype}</td>
                 <td className="p-2 border border-borderLight">
                   {col.missing_percent.toFixed(2)}%
                 </td>
-                <td className="p-2 border border-borderLight">{col.unique_count}</td>
+                <td className="p-2 border border-borderLight">
+                  {col.unique_count}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -165,18 +173,26 @@ const Summary = () => {
         <h3 className="text-lg font-semibold mb-2">Data Quality Checks</h3>
         <Card className="rounded-xl shadow bg-lightBg text-primary border border-borderLight">
           <CardHeader className="p-2">
-            <CardTitle className="text-xs text-primaryHover">Missing Overall (%)</CardTitle>
+            <CardTitle className="text-xs text-primaryHover">
+              Missing Overall (%)
+            </CardTitle>
           </CardHeader>
           <CardContent className="p-2">
-            <p className="text-base font-semibold">{data_quality.missing_overall.toFixed(2)}%</p>
+            <p className="text-base font-semibold">
+              {data_quality.missing_overall.toFixed(2)}%
+            </p>
           </CardContent>
         </Card>
         <Card className="rounded-xl shadow bg-lightBg text-primary border border-borderLight">
           <CardHeader className="p-2">
-            <CardTitle className="text-xs text-primaryHover">Duplicate Rows</CardTitle>
+            <CardTitle className="text-xs text-primaryHover">
+              Duplicate Rows
+            </CardTitle>
           </CardHeader>
           <CardContent className="p-2">
-            <p className="text-base font-semibold">{data_quality.duplicate_rows}</p>
+            <p className="text-base font-semibold">
+              {data_quality.duplicate_rows}
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -186,7 +202,9 @@ const Summary = () => {
         {/* Bar Chart */}
         <Card className="rounded-xl shadow bg-lightBg text-primary border border-borderLight">
           <CardHeader className="p-2">
-            <CardTitle className="text-sm text-primary">Data Types Distribution</CardTitle>
+            <CardTitle className="text-sm text-primary">
+              Data Types Distribution
+            </CardTitle>
           </CardHeader>
           <CardContent className="h-56 sm:h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -204,7 +222,9 @@ const Summary = () => {
         {/* Pie Chart */}
         <Card className="rounded-xl shadow bg-lightBg text-primary border border-borderLight">
           <CardHeader className="p-2">
-            <CardTitle className="text-sm text-primary">Missing Values per Column</CardTitle>
+            <CardTitle className="text-sm text-primary">
+              Missing Values per Column
+            </CardTitle>
           </CardHeader>
           <CardContent className="h-56 sm:h-64 text-sm">
             <ResponsiveContainer width="100%" height="100%">
