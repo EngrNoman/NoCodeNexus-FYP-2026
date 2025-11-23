@@ -262,7 +262,7 @@ const Summary = () => {
         <Button
           className="border border-white text-white bg-primary 
                      hover:bg-primaryHover hover:text-lightBg px-6 py-2 rounded-lg transition-all"
-          onClick={() => navigate(`/dashboard/missing/${fileId}`)}
+          onClick={() => navigate(`/dashboard/cleaning/${fileId}`)}
         >
           Move to Data Cleaning
         </Button>

@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import heroImg from "../../assets/images/hero-image.png.png";
+import HeroImg from "../../assets/images/Hero-image.jpg";
 
 const HeroSection = () => {
   const navigate = useNavigate();
@@ -29,12 +29,20 @@ const HeroSection = () => {
 
         {/* Right Column - Image */}
         <div className="md:w-1/2 flex justify-center">
-          <img
-            src={heroImg}
-            alt="Hero"
-            className="w-full max-w-sm md:max-w-md rounded-lg shadow-md bg-white"
-          />
-        </div>
+  <img
+    src={HeroImg}
+    alt="Hero"
+    className="
+      w-full 
+      max-w-xl md:max-w-2xl   /* Wider */
+      h-[420px] md:h-[480px] /* Taller */
+      object-cover 
+      rounded-xl
+      backdrop-blur-sm       /* Soft blending effect */
+    "
+  />
+</div>
+
 
       </div>
     </section>
