@@ -10,6 +10,8 @@ const numericCleaningRoutes = require("./routes/numericCleaningRoutes");
 const dateCleaning = require("./routes/dateCleaning.routes")
 const categoricalCleaningRoutes = require('./routes/categoricalCleaning.routes');
 const booleanCleaningRoutes = require('./routes/booleanCleaning.routes');
+const featureEngineeringRoutes = require('./routes/featureEngineering.routes');
+const pcaRoutes = require('./routes/pca.routes');
 const cors = require("cors");
 const multer = require('multer');
 
@@ -18,6 +20,8 @@ dotenv.config();
 
 const app = express();
 app.use(express.json());
+app.use(express.urlencoded({ extended: true })); // for form bodies
+
 
 app.use(
   cors({
@@ -37,7 +41,8 @@ app.use('/api/data-cleaning',dateCleaning)
 app.use('/api/data-cleaning',numericCleaningRoutes )
 app.use('/api/data-cleaning', categoricalCleaningRoutes);
 app.use('/api/data-cleaning', booleanCleaningRoutes);
-
+app.use('/api/ml', featureEngineeringRoutes);
+app.use('/api/ml',pcaRoutes)
 
 
 // Connect DB & Start server
