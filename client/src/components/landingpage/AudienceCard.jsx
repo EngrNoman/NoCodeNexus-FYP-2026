@@ -16,7 +16,7 @@ const AudienceCard = ({ title, image }) => {
       />
       <h3 className="font-medium text-primary text-lg">{title}</h3>
       <button
-        onClick={() => navigate('/dashboard')}
+        onClick={() => navigate('/login')}
         className="mt-4 inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primaryHover rounded-md transition"
       >
         Start Free Trial →

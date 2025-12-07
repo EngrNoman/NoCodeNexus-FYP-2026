@@ -12,6 +12,10 @@ import Summary from "./pages/DashbaordPages/Summary";
 import Dashboard from "./pages/DashbaordPages/Dashboard";
 import Cleaning from "./pages/DashbaordPages/Cleaning";
 
+// Toastify
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
 const router = createBrowserRouter([
   // 🌐 Website routes
   { path: "/", element: <Home /> },
@@ -23,7 +27,7 @@ const router = createBrowserRouter([
     path: "/dashboard",
     element: <Layout />,
     children: [
-      { index: true, element: <Dashboard/> },
+      { index: true, element: <Dashboard /> },
 
       // 📂 Data Upload
       { path: "upload", element: <Upload /> },
@@ -33,25 +37,36 @@ const router = createBrowserRouter([
       { path: "summary/:fileId", element: <Summary /> },
 
       // 🧹 Data Cleaning
-      { path: "cleaning/:fileId", element: <Cleaning/> },
-      { path: "outliers", element: <h1 className="title">Outliers</h1> },
-      { path: "encoding", element: <h1 className="title">Encoding</h1> },
+      { path: "cleaning", element: <Cleaning /> },
+      { path: "cleaning/:fileId", element: <Cleaning /> },
 
       // 📊 Data Analysis
-      { path: "visualization", element: <h1 className="title">Visualization</h1> },
-      { path: "stats", element: <h1 className="title">Stats</h1> },
-      { path: "reports", element: <h1 className="title">Reports</h1> },
-
-      // 🤖 Machine Learning
-      { path: "models", element: <h1 className="title">Models</h1> },
-      { path: "training", element: <h1 className="title">Training</h1> },
+      { path: "Feature-engineering", element: <h1 className="title">Feature Engineering</h1> },
+      { path: "pca", element: <h1 className="title">PCA</h1> },
+      { path: "Ml-models", element: <h1 className="title">ML Models</h1> },
       { path: "results", element: <h1 className="title">Results</h1> },
     ],
   },
 ]);
 
 const App = () => {
-  return <RouterProvider router={router} />;
+  return (
+    <>
+      <RouterProvider router={router} />
+      {/* Global Toast Container */}
+      <ToastContainer
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={true}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+      />
+    </>
+  );
 };
 
 export default App;

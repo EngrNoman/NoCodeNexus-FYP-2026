@@ -20,7 +20,7 @@ const HeroSection = () => {
           </p>
 
           <button 
-            onClick={() => navigate('/dashboard')}
+            onClick={() => navigate('/login')}
             className="bg-primary text-white px-6 py-3 rounded-md font-semibold mt-4 hover:bg-primaryHover transition"
           >
             Get Started

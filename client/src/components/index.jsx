@@ -1,19 +1,21 @@
 import { 
   Upload, 
-  ScanEye, 
-  NotebookText, 
-  BookX, 
-  BarChart3, 
-  BrainCircuit, 
-  BarChart4 
+  Eye,          // for Preview
+  FileText,     // for Summary
+  Trash2,       // for Cleaning
+  Settings,     // for Feature Engineering
+  Cpu,          // for PCA
+  Activity,     // for ML Models
+  CheckCircle   // for Results
 } from "lucide-react";
 
 export const navbarLinks = [
   { label: "Upload", icon: Upload, path: "/dashboard/upload" },
-  { label: "Preview", icon: ScanEye, path: "/dashboard/preview" },
-  { label: "Summary", icon: NotebookText, path: "/dashboard/summary" },
-  { label: "Cleaning", icon: BookX, path: "/dashboard/cleaning" },
-  { label: "Analysis", icon: BarChart3, path: "/dashboard/analysis" },
-  { label: "Models", icon: BrainCircuit, path: "/dashboard/models" },
-  { label: "Results", icon: BarChart4, path: "/dashboard/results" },
+  { label: "Preview", icon: Eye, path: "/dashboard/preview" },
+  { label: "Summary", icon: FileText, path: "/dashboard/summary" },
+  { label: "Cleaning", icon: Trash2, path: "/dashboard/cleaning" },
+  { label: "Feature Engineering", icon: Settings, path: "/dashboard/Feature-engineering" },
+  { label: "PCA", icon: Cpu, path: "/dashboard/pca" },
+  { label: "ML Models", icon: Activity, path: "/dashboard/Ml-models" },
+  { label: "Results", icon: CheckCircle, path: "/dashboard/results" },
 ];
