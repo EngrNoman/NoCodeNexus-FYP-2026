@@ -5,6 +5,7 @@ const authRoutes = require("./routes/authRoutes");
 const fileRoutes = require("./routes/fileRoutes");
 const data_preview = require("./routes/previewRoutes");
 const data_summary = require("./routes/summaryRoutes")
+const columnSummaryRoute = require("./routes/columnSummaryRoute");
 const data_cleanRoutes = require("./routes/dataCleaningRoutes");
 const numericCleaningRoutes = require("./routes/numericCleaningRoutes");
 const dateCleaning = require("./routes/dateCleaning.routes")
@@ -41,6 +42,8 @@ app.use('/api/data-cleaning',dateCleaning)
 app.use('/api/data-cleaning',numericCleaningRoutes )
 app.use('/api/data-cleaning', categoricalCleaningRoutes);
 app.use('/api/data-cleaning', booleanCleaningRoutes);
+app.use('/api/data-cleaning', columnSummaryRoute);
+
 app.use('/api/ml', featureEngineeringRoutes);
 app.use('/api/ml',pcaRoutes)
 
