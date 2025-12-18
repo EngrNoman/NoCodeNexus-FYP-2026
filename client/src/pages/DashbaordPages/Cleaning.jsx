@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { ChevronDown } from "lucide-react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
 import DataTypeSidebar from "../../components/cleaning/DataTypeSidebar";
@@ -9,6 +9,7 @@ import OperationPopup from "../../components/cleaning/OperationPopup";
 
 const Cleaning = () => {
   const { fileId } = useParams();
+  const navigate = useNavigate();
   const [selectedType, setSelectedType] = useState("");
   const [selectedOp, setSelectedOp] = useState("");
   const [selectedColumn, setSelectedColumn] = useState("");
@@ -350,6 +351,25 @@ const handleApplyOperation = async (payload) => {
           setSelectedOp={setSelectedOp}
         />
       </div>
+
+      {/* Feature Engineering Button */}
+     <button
+  onClick={() => navigate(`/dashboard/feature-engineering/${fileId}`)}
+  className="
+    fixed bottom-6 right-6
+    px-5 py-3
+    rounded-lg
+    bg-primary
+    text-lightBg
+    text-sm font-semibold
+    shadow-md
+    hover:bg-primaryHover
+    transition
+  "
+>
+  Add Feature Engineering →
+</button>
+
 
       {showPopup && (
         <OperationPopup

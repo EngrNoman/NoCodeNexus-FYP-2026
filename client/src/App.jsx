@@ -11,6 +11,8 @@ import Preview from "./pages/DashbaordPages/Preview";
 import Summary from "./pages/DashbaordPages/Summary";
 import Dashboard from "./pages/DashbaordPages/Dashboard";
 import Cleaning from "./pages/DashbaordPages/Cleaning";
+import FeatureEngineering from "./pages/DashbaordPages/FeatureEngineering";
+import PCA from "./pages/DashbaordPages/PCA";
 
 // Toastify
 import { ToastContainer } from "react-toastify";
@@ -40,9 +42,13 @@ const router = createBrowserRouter([
       { path: "cleaning", element: <Cleaning /> },
       { path: "cleaning/:fileId", element: <Cleaning /> },
 
+      // 🔧 Feature Engineering
+      { path: "feature-engineering", element: <FeatureEngineering /> },
+      { path: "feature-engineering/:fileId", element: <FeatureEngineering /> },
+
       // 📊 Data Analysis
-      { path: "Feature-engineering", element: <h1 className="title">Feature Engineering</h1> },
-      { path: "pca", element: <h1 className="title">PCA</h1> },
+      { path: "pca", element: <PCA /> },
+      { path: "pca/:fileId", element: <PCA /> },
       { path: "Ml-models", element: <h1 className="title">ML Models</h1> },
       { path: "results", element: <h1 className="title">Results</h1> },
     ],

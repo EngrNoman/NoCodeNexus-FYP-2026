@@ -19,8 +19,9 @@ const Login = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-
+       
       const data = await res.json();
+      console.log(data);
       if (res.ok && data.token) {
         localStorage.setItem("token", data.token);
         navigate("/dashboard");

@@ -8,18 +8,61 @@ import {
   BookX,
   BarChart3,
   BrainCircuit,
+  BarChart4,
 } from "lucide-react";
 
 const Dashboard = () => {
   const navigate = useNavigate();
 
   const steps = [
-    { label: "Upload", desc: "Start by uploading your dataset (CSV, Excel).", icon: <Upload className="w-6 h-6 text-primary" />, path: "/dashboard/upload" },
-    { label: "Preview", desc: "View a quick preview of your uploaded data.", icon: <ScanEye className="w-6 h-6 text-primary" />, path: "/dashboard/preview" },
-    { label: "Summary", desc: "Check descriptive statistics of your dataset.", icon: <NotebookText className="w-6 h-6 text-primary" />, path: "/dashboard/summary" },
-    { label: "Cleaning", desc: "Handle missing values, outliers, and encoding.", icon: <BookX className="w-6 h-6 text-primary" />, path: "/dashboard/missing" },
-    { label: "Analysis", desc: "Visualize and generate reports for insights.", icon: <BarChart3 className="w-6 h-6 text-primary" />, path: "/dashboard/visualization" },
-    { label: "ML Models", desc: "Train machine learning models on cleaned data.", icon: <BrainCircuit className="w-6 h-6 text-primary" />, path: "/dashboard/models" },
+    {
+      label: "Upload",
+      desc: "Start by uploading your dataset (CSV, Excel).",
+      icon: <Upload className="w-6 h-6 text-primary" />,
+      path: "/dashboard/upload",
+    },
+    {
+      label: "Preview",
+      desc: "View a quick preview of your uploaded data.",
+      icon: <ScanEye className="w-6 h-6 text-primary" />,
+      path: "/dashboard/preview",
+    },
+    {
+      label: "Summary",
+      desc: "Check descriptive statistics of your dataset.",
+      icon: <NotebookText className="w-6 h-6 text-primary" />,
+      path: "/dashboard/summary",
+    },
+    {
+      label: "Cleaning",
+      desc: "Handle missing values, outliers, and encoding.",
+      icon: <BookX className="w-6 h-6 text-primary" />,
+      path: "/dashboard/cleaning",
+    },
+    {
+      label: "Feature Engineering",
+      desc: "Create new features to improve model performance.",
+      icon: <BarChart3 className="w-6 h-6 text-primary" />,
+      path: "/dashboard/feature-engineering",
+    },
+    {
+      label: "PCA",
+      desc: "Reduce dimensionality using Principal Component Analysis.",
+      icon: <BrainCircuit className="w-6 h-6 text-primary" />,
+      path: "/dashboard/pca",
+    },
+    {
+      label: "ML Models",
+      desc: "Train machine learning models on processed data.",
+      icon: <BarChart4 className="w-6 h-6 text-primary" />,
+      path: "/dashboard/ml-models",
+    },
+    {
+      label: "Results",
+      desc: "View model performance and prediction results.",
+      icon: <BarChart4 className="w-6 h-6 text-primary" />,
+      path: "/dashboard/results",
+    },
   ];
 
   return (
