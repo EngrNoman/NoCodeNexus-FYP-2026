@@ -14,6 +14,8 @@ const completeDataCleanRoutes = require('./routes/alldataCleaning.routes');
 const booleanCleaningRoutes = require('./routes/booleanCleaning.routes');
 const featureEngineeringRoutes = require('./routes/featureEngineering.routes');
 const pcaRoutes = require('./routes/pca.routes');
+const downloadfileRoutes = require('./routes/downloadfileRoutes');
+const recommendationRoutes = require('./routes/ai.routes');
 const cors = require("cors");
 const multer = require('multer');
 
@@ -48,6 +50,9 @@ app.use('/api/data-cleaning', completeDataCleanRoutes);
 
 app.use('/api/ml', featureEngineeringRoutes);
 app.use('/api/ml',pcaRoutes)
+app.use('/api/file', downloadfileRoutes);
+app.use('/api/ai', recommendationRoutes);
+
 
 
 // Connect DB & Start server
