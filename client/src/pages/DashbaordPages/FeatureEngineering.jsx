@@ -5,7 +5,6 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import DataTable from "../../components/cleaning/DataTable";
 import OperationPopup from "../../components/cleaning/OperationPopup";
-import AISuggestion from "../../components/AISuggestion";
 
 const FeatureEngineering = () => {
   const { fileId } = useParams();
@@ -429,10 +428,7 @@ const FeatureEngineering = () => {
     Move to PCA →
   </button>
 </div>
-<AISuggestion
-      fileId={fileId}
-      baseUrl="http://localhost:5000/api"
-    />
+
       {showPopup && (
         <OperationPopup
           selectedOp={selectedOp}

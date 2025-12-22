@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { ChevronDown, Info,Download } from "lucide-react";
-import AISuggestion from "../../components/AISuggestion";
+
 
 const PCA = () => {
   const { fileId } = useParams();
@@ -443,10 +443,7 @@ const PCA = () => {
           </div>
         )}
       </div>
-       <AISuggestion
-    fileId={fileId}
-    baseUrl="http://localhost:5000/api"
-  />
+      
     </div>
     
   );

@@ -6,7 +6,6 @@ import { toast } from "react-toastify";
 import DataTypeSidebar from "../../components/cleaning/DataTypeSidebar";
 import DataTable from "../../components/cleaning/DataTable";
 import OperationPopup from "../../components/cleaning/OperationPopup";
-import AISuggestion from "../../components/AISuggestion";
 
 const Cleaning = () => {
   const { fileId } = useParams();
@@ -371,10 +370,7 @@ const handleApplyOperation = async (payload) => {
   Add Feature Engineering →
 </button>
 
- <AISuggestion
-      fileId={fileId}
-      baseUrl="http://localhost:5000/api"
-    />
+
       {showPopup && (
         <OperationPopup
           selectedOp={selectedOp}
