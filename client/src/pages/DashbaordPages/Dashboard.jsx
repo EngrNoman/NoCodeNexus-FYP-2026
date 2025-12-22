@@ -51,12 +51,12 @@ const Dashboard = () => {
       icon: <BrainCircuit className="w-6 h-6 text-primary" />,
       path: "/dashboard/pca",
     },
-    {
-      label: "ML Models",
-      desc: "Train machine learning models on processed data.",
-      icon: <BarChart4 className="w-6 h-6 text-primary" />,
-      path: "/dashboard/ml-models",
-    },
+    // {
+    //   label: "ML Models",
+    //   desc: "Train machine learning models on processed data.",
+    //   icon: <BarChart4 className="w-6 h-6 text-primary" />,
+    //   path: "/dashboard/ml-models",
+    // },
     {
       label: "Results",
       desc: "View model performance and prediction results.",

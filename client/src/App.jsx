@@ -13,6 +13,7 @@ import Dashboard from "./pages/DashbaordPages/Dashboard";
 import Cleaning from "./pages/DashbaordPages/Cleaning";
 import FeatureEngineering from "./pages/DashbaordPages/FeatureEngineering";
 import PCA from "./pages/DashbaordPages/PCA";
+import Download from "./pages/DashbaordPages/Download";
 
 // Toastify
 import { ToastContainer } from "react-toastify";
@@ -49,8 +50,7 @@ const router = createBrowserRouter([
       // 📊 Data Analysis
       { path: "pca", element: <PCA /> },
       { path: "pca/:fileId", element: <PCA /> },
-      { path: "Ml-models", element: <h1 className="title">ML Models</h1> },
-      { path: "results", element: <h1 className="title">Results</h1> },
+      { path: "download/:fileId", element: <Download /> },
     ],
   },
 ]);

@@ -2,7 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
-import { ChevronDown, Info } from "lucide-react";
+import { ChevronDown, Info,Download } from "lucide-react";
+import AISuggestion from "../../components/AISuggestion";
 
 const PCA = () => {
   const { fileId } = useParams();
@@ -216,6 +217,13 @@ const PCA = () => {
           >
             ← Back to Feature Engineering
           </button>
+          <button
+              onClick={() => navigate(`/dashboard/download/${fileId}`)}
+              className="px-4 py-2 bg-primary hover:bg-primaryHover text-lightBg rounded-lg text-sm font-semibold flex items-center gap-2"
+            >
+              <Download size={16} />
+              Download Data
+            </button>
         </div>
 
         {/* Info Card */}
@@ -435,7 +443,12 @@ const PCA = () => {
           </div>
         )}
       </div>
+       <AISuggestion
+    fileId={fileId}
+    baseUrl="http://localhost:5000/api"
+  />
     </div>
+    
   );
 };
 
