@@ -49,10 +49,9 @@ const FeatureEngineering = () => {
       binary_encoding: [],
     },
     interaction: {
-      multiply: ["select_column2"],
-      divide: ["select_column2"],
-      add: ["select_column2"],
-      subtract: ["select_column2"],
+      multiplicative_interaction: ["select_column2"],
+      division_ratio: ["select_column2"],
+      addition_subtraction: ["add", "subtract"],
     },
   };
 
@@ -125,6 +124,7 @@ const FeatureEngineering = () => {
     // 1️⃣ Generate Features (Date Features)
     if (selectedCategory === "generate_features") {
       body.operation = "generate_features";
+      body.sub_operation = "generate_date_features";
 
       if (payload.sub_operation === "select_all") {
         body.params = {
@@ -132,47 +132,60 @@ const FeatureEngineering = () => {
         };
       } else {
         // Single feature selection
-        const selectedFeatures = payload.sub_operation
-          ? [payload.sub_operation]
-          : [];
-        body.params = { features: selectedFeatures };
+        body.params = { 
+          features: [payload.sub_operation] 
+        };
       }
     }
 
     // 2️⃣ Transformation
     else if (selectedCategory === "transformation") {
       body.operation = "transformation";
-      body.sub_operation = payload.sub_operation || selectedOp;
+      body.sub_operation = selectedOp;
 
       // Handle binning parameters
-      if (payload.sub_operation === "equal_width" || payload.sub_operation === "equal_frequency") {
-        body.params = {
-          bins: payload.extra_value ? parseInt(payload.extra_value) : 5,
-        };
-      } else if (payload.sub_operation === "custom_bins") {
-        try {
+      if (selectedOp === "binning") {
+        if (payload.sub_operation === "equal_width" || payload.sub_operation === "equal_frequency") {
           body.params = {
-            bins: JSON.parse(payload.extra_value || "[]"),
+            method: payload.sub_operation,
+            bins: payload.extra_value ? parseInt(payload.extra_value) : 5,
           };
-        } catch {
-          toast.error("Invalid JSON format for custom bins.");
-          return;
+        } else if (payload.sub_operation === "custom_bins") {
+          try {
+            body.params = {
+              method: "custom",
+              bins: JSON.parse(payload.extra_value || "[]"),
+            };
+          } catch {
+            toast.error("Invalid JSON format for custom bins. Expected array like [0, 25, 50, 75, 100]");
+            return;
+          }
         }
       }
+      // For standardize, normalize, sqrt - no additional params needed
     }
 
     // 3️⃣ Categorical Encoding
     else if (selectedCategory === "categorical_encoding") {
       body.operation = "categorical_encoding";
-      body.sub_operation = payload.sub_operation || selectedOp;
+      body.sub_operation = selectedOp;
+      // No additional params needed for encoding operations
     }
 
     // 4️⃣ Interaction Features
     else if (selectedCategory === "interaction") {
       body.operation = "interaction";
-      body.sub_operation = payload.sub_operation || selectedOp;
 
-      // Need second column for interaction
+      // Map UI operation names to backend-friendly names
+      if (selectedOp === "multiplicative_interaction") {
+        body.sub_operation = "multiply";
+      } else if (selectedOp === "division_ratio") {
+        body.sub_operation = "divide";
+      } else if (selectedOp === "addition_subtraction") {
+        body.sub_operation = payload.sub_operation; // "add" or "subtract"
+      }
+
+      // All interaction operations need a second column
       if (payload.extra_value) {
         body.params = {
           column2: payload.extra_value.trim(),
@@ -228,11 +241,13 @@ const FeatureEngineering = () => {
     [];
 
   const labelForCategory = (cat) => {
-    if (cat === "generate_features") return "Generate Features";
-    if (cat === "transformation") return "Transformation";
-    if (cat === "categorical_encoding") return "Categorical Encoding";
-    if (cat === "interaction") return "Interaction Features";
-    return cat.replace(/_/g, " ");
+    const labels = {
+      generate_features: "Generate Features",
+      transformation: "Transformation",
+      categorical_encoding: "Categorical Encoding",
+      interaction: "Interaction Features",
+    };
+    return labels[cat] || cat.replace(/_/g, " ");
   };
 
   const labelForOperation = (op) => {
@@ -245,10 +260,9 @@ const FeatureEngineering = () => {
       label_encoding: "Label Encoding",
       one_hot_encoding: "One-Hot Encoding",
       binary_encoding: "Binary Encoding",
-      multiply: "Multiply",
-      divide: "Divide / Ratio",
-      add: "Add",
-      subtract: "Subtract",
+      multiplicative_interaction: "Multiplicative Interaction",
+      division_ratio: "Division / Ratio",
+      addition_subtraction: "Addition / Subtraction",
     };
     return labels[op] || op.replace(/_/g, " ");
   };
@@ -266,49 +280,48 @@ const FeatureEngineering = () => {
     <div className="flex h-screen bg-lightBg text-primary">
       {/* Sidebar */}
       <div className="w-64 bg-lightBg text-primary border-r border-borderLight shadow-lg p-4 overflow-auto">
-  <h2 className="text-lg font-semibold mb-4 text-primary text-center">
-    Feature Engineering
-  </h2>
+        <h2 className="text-lg font-semibold mb-4 text-primary text-center">
+          Feature Engineering
+        </h2>
 
-  {!selectedCategory ? (
-    <p className="text-center text-primaryHover opacity-50 text-sm mt-10">
-      Select a category to view operations
-    </p>
-  ) : (
-    <>
-      <button
-        onClick={() => {
-          setSelectedCategory("");
-          setSelectedOp("");
-        }}
-        className="  flex justify-between items-center px-3 py-2 mb-2 rounded-lg border border-borderLight text-sm font-medium capitalize transition "
-      >
-         Change Category
-      </button>
+        {!selectedCategory ? (
+          <p className="text-center text-primaryHover opacity-50 text-sm mt-10">
+            Select a category to view operations
+          </p>
+        ) : (
+          <>
+            <button
+              onClick={() => {
+                setSelectedCategory("");
+                setSelectedOp("");
+              }}
+              className="w-full flex justify-center items-center px-3 py-2 mb-4 rounded-lg border border-borderLight text-sm font-medium transition hover:bg-primary/10"
+            >
+              Change Category
+            </button>
 
-      <h3 className="text-base font-semibold text-primary mb-3 text-center">
-        {labelForCategory(selectedCategory)} Operations
-      </h3>
+            <h3 className="text-sm font-semibold text-primary mb-3 text-center uppercase tracking-wide">
+              {labelForCategory(selectedCategory)}
+            </h3>
 
-      {Object.keys(operationsByCategory[selectedCategory] || {}).map((op) => (
-        <button
-          key={op}
-          onClick={() => handleOperationClick(op)}
-          className={`w-full flex justify-between items-center px-3 py-2 mb-2 rounded-lg border border-borderLight text-sm font-medium capitalize transition
-            ${
-              selectedOp === op
-                ? "bg-accentBlue text-primary shadow"
-                : "hover:bg-accentBlue/10"
-            }
-          `}
-        >
-          {op.replace(/_/g, " ")}
-        </button>
-      ))}
-    </>
-  )}
-</div>
-
+            {Object.keys(operationsByCategory[selectedCategory] || {}).map((op) => (
+              <button
+                key={op}
+                onClick={() => handleOperationClick(op)}
+                className={`w-full text-left px-3 py-2.5 mb-2 rounded-lg border text-sm font-medium transition
+                  ${
+                    selectedOp === op
+                      ? "bg-accentBlue/20 border-accentBlue text-primary shadow-sm"
+                      : "border-borderLight hover:bg-accentBlue/10 hover:border-accentBlue/50"
+                  }
+                `}
+              >
+                {labelForOperation(op)}
+              </button>
+            ))}
+          </>
+        )}
+      </div>
 
       {/* Main Content */}
       <div className="flex-1 p-6 overflow-auto relative">
@@ -327,15 +340,15 @@ const FeatureEngineering = () => {
             </button>
 
             {showDropdown && (
-              <div className="absolute right-0 mt-2 w-52 bg-lightBg border border-borderLight rounded-lg shadow-lg z-20">
+              <div className="absolute right-0 mt-2 w-56 bg-lightBg border border-borderLight rounded-lg shadow-lg z-20">
                 {categories.map((cat) => (
                   <button
                     key={cat}
                     onClick={() => handleSelectCategory(cat)}
-                    className={`w-full text-left px-4 py-2 text-sm capitalize transition 
+                    className={`w-full text-left px-4 py-2.5 text-sm transition 
                       ${
                         selectedCategory === cat
-                          ? "bg-primary text-lightBg"
+                          ? "bg-primary text-lightBg font-medium"
                           : "text-primaryHover hover:bg-primary/10"
                       }`}
                   >
@@ -351,7 +364,7 @@ const FeatureEngineering = () => {
         {(selectedCategory || selectedColumn || selectedOp) && (
           <div className="p-4 border border-borderLight rounded-md mb-5 shadow-sm bg-lightBg">
             {selectedColumn && (
-              <p className="text-sm text-primaryHover">
+              <p className="text-sm text-primaryHover mb-1">
                 Selected Column:{" "}
                 <span className="font-medium text-primary">
                   {selectedColumn}
@@ -360,7 +373,7 @@ const FeatureEngineering = () => {
             )}
 
             {selectedCategory && (
-              <p className="text-sm text-primaryHover">
+              <p className="text-sm text-primaryHover mb-1">
                 Category:{" "}
                 <span className="font-medium text-primary">
                   {labelForCategory(selectedCategory)}
@@ -392,42 +405,41 @@ const FeatureEngineering = () => {
         />
       </div>
 
-      {/* Back to Cleaning Button */}
       {/* Bottom Action Buttons */}
-<div className="fixed bottom-6 right-6 flex flex-col gap-3 z-30">
-  <button
-    onClick={() => navigate(`/dashboard/cleaning/${fileId}`)}
-    className="
-      px-5 py-3
-      rounded-lg
-      bg-lightBg
-      border border-borderLight
-      text-primary
-      text-sm font-semibold
-      shadow-md
-      hover:bg-primary hover:text-lightBg
-      transition
-    "
-  >
-    ← Back to Cleaning
-  </button>
+      <div className="fixed bottom-6 right-6 flex flex-col gap-3 z-30">
+        <button
+          onClick={() => navigate(`/dashboard/cleaning/${fileId}`)}
+          className="
+            px-5 py-3
+            rounded-lg
+            bg-lightBg
+            border border-borderLight
+            text-primary
+            text-sm font-semibold
+            shadow-md
+            hover:bg-primary hover:text-lightBg
+            transition
+          "
+        >
+          ← Back to Cleaning
+        </button>
 
-  <button
-    onClick={() => navigate(`/dashboard/pca/${fileId}`)}
-    className="
-      px-5 py-3
-      rounded-lg
-      bg-primary
-      text-lightBg
-      text-sm font-semibold
-      shadow-md
-      hover:bg-primaryHover
-      transition
-    "
-  >
-    Move to PCA →
-  </button>
-</div>
+        <button
+          onClick={() => navigate(`/dashboard/pca/${fileId}`)}
+          className="
+            px-5 py-3
+            rounded-lg
+            bg-primary
+            text-lightBg
+            text-sm font-semibold
+            shadow-md
+            hover:bg-primaryHover
+            transition
+          "
+        >
+          Move to PCA →
+        </button>
+      </div>
 
       {showPopup && (
         <OperationPopup

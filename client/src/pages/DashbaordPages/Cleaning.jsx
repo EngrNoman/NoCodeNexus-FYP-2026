@@ -18,45 +18,65 @@ const Cleaning = () => {
   const [error, setError] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
-
-  // ⭐ Disable state
   const [dtypeApplied, setDtypeApplied] = useState(false);
 
   const dataTypes = ["date", "numeric", "categorical", "boolean"];
 
   const operationsByType = {
     date: {
-      date_formatting: ["select_format"],
-      missing_handling: ["fill_median"],
+      date_formatting: [
+        "YYYY-MM-DD",
+        "DD-MM-YYYY",
+        "MM-DD-YYYY",
+        "DD/MM/YYYY",
+        "MM/DD/YYYY",
+        "YYYY/MM/DD",
+        "Month DD, YYYY"
+      ],
+      missing_handling: [
+        "forward_fill",
+        "backward_fill",
+        "fill_median",
+        "fill_mean",
+        "fill_mode",
+        "fill_custom"
+      ],
+      invalid_fixing: [
+        "replace_nat",
+        "replace_custom",
+        "replace_previous_valid"
+      ],
+      remove_duplicates: []
     },
 
     numeric: {
-      fill_missing: ["mean", "median", "mode", "custom"],
+      fill_missing: ["mean", "median", "mode", "forward_fill", "backward_fill", "custom"],
       remove_outliers: [
         "remove_rows",
         "replace_median",
         "replace_mean",
         "replace_custom",
       ],
-      fix_invalid: ["neg_to_zero"],
+      fix_invalid: ["neg_to_zero", "replace_custom", "remove_rows"],
       round: ["integer", "decimals"],
       remove_duplicates: [],
     },
 
     categorical: {
-      fill_missing: ["mode", "custom"],
-      standardize_text: ["lowercase", "trim", "replace_typos"],
-      fix_invalid: ["replace_with_unknown", "remove_rows"],
+      fill_missing: ["mode", "forward_fill", "backward_fill", "custom"],
+      standardize_text: ["lowercase", "uppercase", "title_case", "trim", "replace_typos"],
+      fix_invalid: ["replace_with_unknown", "remove_rows", "replace_custom"],
       remove_duplicates: [],
     },
 
     boolean: {
-      fill_missing: ["fill_true", "fill_false"],
+      fill_missing: ["fill_true", "fill_false", "fill_mode"],
       fix_invalid: [
         "convert_yes_no",
         "convert_true_false",
         "convert_1_0",
       ],
+      standardize: ["to_true_false", "to_1_0", "to_yes_no"],
       remove_duplicates: [],
     },
   };
@@ -119,15 +139,18 @@ const Cleaning = () => {
       );
 
       console.log("Update Response:", res.data);
-      alert("Datatype updated successfully!");
+      toast.success("Datatype updated successfully!", {
+        style: {
+          background: "#4b4a48",
+          color: "#ffffff",
+        },
+      });
 
-      // ⭐ Disable apply button — keep values
       setDtypeApplied(true);
-
       await fetchPreviewData();
     } catch (error) {
       console.error("Error updating data type:", error);
-      alert("Failed to update datatype.");
+      toast.error("Failed to update datatype.");
     }
   };
 
@@ -136,7 +159,7 @@ const Cleaning = () => {
     setSelectedOp("");
     setShowDropdown(false);
     setShowPopup(false);
-    setDtypeApplied(false); // enable if changed manually
+    setDtypeApplied(false);
   };
 
   const handleOperationClick = (op) => {
@@ -145,89 +168,91 @@ const Cleaning = () => {
     setDtypeApplied(false);
   };
 
-const handleApplyOperation = async (payload) => {
-  if (!fileId) {
-    toast.error("Missing file ID.");
-    return;
-  }
-
-  let endpoint = "";
-  if (selectedType === "date") endpoint = "date";
-  if (selectedType === "numeric") endpoint = "numeric";
-  if (selectedType === "categorical") endpoint = "categorical";
-  if (selectedType === "boolean") endpoint = "boolean";
-
-  const url = `http://localhost:5000/api/data-cleaning/${endpoint}`;
-
-  const params = {};
-
-  if (payload.extra_value) {
-    if (payload.sub_operation === "replace_typos") {
-      try {
-        params.typo_map = JSON.parse(payload.extra_value);
-      } catch {
-        toast.error("Invalid JSON format for typo map.");
-        return;
-      }
-    } else if (payload.sub_operation === "replace_with_unknown") {
-      params.valid_values = payload.extra_value.split(",").map(v => v.trim());
-    } else if (payload.sub_operation === "decimals") {
-      params.decimals = Number(payload.extra_value);
-    } else if (
-      payload.sub_operation === "custom" ||
-      payload.sub_operation === "replace_custom"
-    ) {
-      params.custom_value = payload.extra_value;
+  const handleApplyOperation = async (payload) => {
+    if (!fileId) {
+      toast.error("Missing file ID.");
+      return;
     }
-  }
 
-  const body = {
-    file_id: fileId,
-    column_name: selectedColumn,
-    operation: payload.operation,
-    sub_operation: payload.sub_operation,
-    params: params
+    let endpoint = "";
+    if (selectedType === "date") endpoint = "date";
+    if (selectedType === "numeric") endpoint = "numeric";
+    if (selectedType === "categorical") endpoint = "categorical";
+    if (selectedType === "boolean") endpoint = "boolean";
+
+    const url = `http://localhost:5000/api/data-cleaning/${endpoint}`;
+
+    const params = {};
+
+    if (payload.extra_value) {
+      if (payload.sub_operation === "replace_typos") {
+        try {
+          params.typo_map = JSON.parse(payload.extra_value);
+        } catch {
+          toast.error("Invalid JSON format for typo map.");
+          return;
+        }
+      } else if (payload.sub_operation === "replace_with_unknown") {
+        params.valid_values = payload.extra_value.split(",").map(v => v.trim());
+      } else if (payload.sub_operation === "decimals") {
+        params.decimals = Number(payload.extra_value);
+      } else if (
+        payload.sub_operation === "custom" ||
+        payload.sub_operation === "replace_custom" ||
+        payload.sub_operation === "fill_custom"
+      ) {
+        params.custom_value = payload.extra_value;
+      }
+    }
+
+    // For date formatting, the sub_operation itself is the format
+    if (payload.operation === "date_formatting") {
+      params.date_format = payload.sub_operation;
+    }
+
+    const body = {
+      file_id: fileId,
+      column_name: selectedColumn,
+      operation: payload.operation,
+      sub_operation: payload.sub_operation,
+      params: params
+    };
+
+    console.log("Sending payload →", body);
+
+    try {
+      const token = localStorage.getItem("token");
+
+      const res = await axios.post(url, body, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        withCredentials: true,
+      });
+
+      console.log("✔ Applied Operation Response:", res.data);
+
+      toast.success(res?.data?.message || "Operation applied successfully!", {
+        style: {
+          background: "#4b4a48",
+          color: "#ffffff",
+        },
+      });
+
+      await fetchPreviewData();
+
+    } catch (err) {
+      console.error("❌ Error applying operation:", err);
+
+      toast.error(
+        err?.response?.data?.message || "Failed to apply operation."
+      );
+
+    } finally {
+      setShowPopup(false);
+    }
   };
-
-  console.log("Sending payload →", body);
-
-  try {
-    const token = localStorage.getItem("token");
-
-    const res = await axios.post(url, body, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      withCredentials: true,
-    });
-
-    console.log("✔ Applied Operation Response:", res.data);
-
-    // ⭐ SUCCESS TOAST
-    toast.success(res?.data?.message || "Operation applied successfully!",{
-      style: {
-    background: "#4b4a48", // your custom dark color
-    color: "#ffffff",      // text color (white for contrast)
-  },
-    });
-
-    await fetchPreviewData();
-
-  } catch (err) {
-    console.error("❌ Error applying operation:", err);
-
-    // ⭐ ERROR TOAST
-    toast.error(
-      err?.response?.data?.message || "Failed to apply operation."
-    );
-
-  } finally {
-    setShowPopup(false);
-  }
-};
-
-
 
   const currentSubOps =
     (selectedType &&
@@ -286,7 +311,6 @@ const handleApplyOperation = async (payload) => {
           </div>
         </div>
 
-        {/* Info Bar */}
         {(selectedType || selectedColumn || selectedOp) && (
           <div
             className={`p-4 border rounded-md mb-5 shadow-sm
@@ -345,31 +369,29 @@ const handleApplyOperation = async (payload) => {
           selectedColumn={selectedColumn}
           setSelectedColumn={(col) => {
             setSelectedColumn(col);
-            setDtypeApplied(false); // re-enable when user selects new column
+            setDtypeApplied(false);
           }}
           setSelectedType={setSelectedType}
           setSelectedOp={setSelectedOp}
         />
       </div>
 
-      {/* Feature Engineering Button */}
-     <button
-  onClick={() => navigate(`/dashboard/feature-engineering/${fileId}`)}
-  className="
-    fixed bottom-6 right-6
-    px-5 py-3
-    rounded-lg
-    bg-primary
-    text-lightBg
-    text-sm font-semibold
-    shadow-md
-    hover:bg-primaryHover
-    transition
-  "
->
-  Add Feature Engineering →
-</button>
-
+      <button
+        onClick={() => navigate(`/dashboard/feature-engineering/${fileId}`)}
+        className="
+          fixed bottom-6 right-6
+          px-5 py-3
+          rounded-lg
+          bg-primary
+          text-lightBg
+          text-sm font-semibold
+          shadow-md
+          hover:bg-primaryHover
+          transition
+        "
+      >
+        Add Feature Engineering →
+      </button>
 
       {showPopup && (
         <OperationPopup
