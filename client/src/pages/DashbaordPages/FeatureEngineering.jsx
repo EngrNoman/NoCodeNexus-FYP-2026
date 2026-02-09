@@ -101,137 +101,138 @@ const FeatureEngineering = () => {
   };
 
   const handleApplyOperation = async (payload) => {
-    if (!fileId) {
-      toast.error("Missing file ID.");
-      return;
-    }
+  if (!fileId) {
+    toast.error("Missing file ID.");
+    return;
+  }
 
-    if (!selectedColumn) {
-      toast.error("Please select a column first.");
-      return;
-    }
+  if (!selectedColumn) {
+    toast.error("Please select a column first.");
+    return;
+  }
 
-    const url = `http://localhost:5000/api/ml/feature-engineering`;
+  const url = `http://localhost:5000/api/ml/feature-engineering`;
 
-    let body = {
-      file_id: fileId,
-      column_name: selectedColumn,
-      operation: "",
-      sub_operation: "",
-      params: {},
-    };
-
-    // 1️⃣ Generate Features (Date Features)
-    if (selectedCategory === "generate_features") {
-      body.operation = "generate_features";
-      body.sub_operation = "generate_date_features";
-
-      if (payload.sub_operation === "select_all") {
-        body.params = {
-          features: ["year", "month", "day", "day_of_week", "is_weekend"],
-        };
-      } else {
-        // Single feature selection
-        body.params = { 
-          features: [payload.sub_operation] 
-        };
-      }
-    }
-
-    // 2️⃣ Transformation
-    else if (selectedCategory === "transformation") {
-      body.operation = "transformation";
-      body.sub_operation = selectedOp;
-
-      // Handle binning parameters
-      if (selectedOp === "binning") {
-        if (payload.sub_operation === "equal_width" || payload.sub_operation === "equal_frequency") {
-          body.params = {
-            method: payload.sub_operation,
-            bins: payload.extra_value ? parseInt(payload.extra_value) : 5,
-          };
-        } else if (payload.sub_operation === "custom_bins") {
-          try {
-            body.params = {
-              method: "custom",
-              bins: JSON.parse(payload.extra_value || "[]"),
-            };
-          } catch {
-            toast.error("Invalid JSON format for custom bins. Expected array like [0, 25, 50, 75, 100]");
-            return;
-          }
-        }
-      }
-      // For standardize, normalize, sqrt - no additional params needed
-    }
-
-    // 3️⃣ Categorical Encoding
-    else if (selectedCategory === "categorical_encoding") {
-      body.operation = "categorical_encoding";
-      body.sub_operation = selectedOp;
-      // No additional params needed for encoding operations
-    }
-
-    // 4️⃣ Interaction Features
-    else if (selectedCategory === "interaction") {
-      body.operation = "interaction";
-
-      // Map UI operation names to backend-friendly names
-      if (selectedOp === "multiplicative_interaction") {
-        body.sub_operation = "multiply";
-      } else if (selectedOp === "division_ratio") {
-        body.sub_operation = "divide";
-      } else if (selectedOp === "addition_subtraction") {
-        body.sub_operation = payload.sub_operation; // "add" or "subtract"
-      }
-
-      // All interaction operations need a second column
-      if (payload.extra_value) {
-        body.params = {
-          column2: payload.extra_value.trim(),
-        };
-      } else {
-        toast.error("Please provide the second column name for interaction.");
-        return;
-      }
-    }
-
-    console.log("Sending payload →", body);
-
-    try {
-      const token = localStorage.getItem("token");
-
-      const res = await axios.post(url, body, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        withCredentials: true,
-      });
-
-      console.log("✔ Applied Operation Response:", res.data);
-
-      toast.success(
-        res?.data?.message || "Feature engineering applied successfully!",
-        {
-          style: {
-            background: "#4b4a48",
-            color: "#ffffff",
-          },
-        }
-      );
-
-      await fetchPreviewData();
-    } catch (err) {
-      console.error("❌ Error applying operation:", err);
-
-      toast.error(
-        err?.response?.data?.message || "Failed to apply feature engineering."
-      );
-    } finally {
-      setShowPopup(false);
-    }
+  let body = {
+    file_id: fileId,
+    column_name: selectedColumn,
+    operation: "",
+    sub_operation: "",
+    params: {},
   };
+
+  // 1️⃣ Generate Features (Date Features)
+  if (selectedCategory === "generate_features") {
+    body.operation = "generate_features";
+    body.sub_operation = "generate_date_features";
+
+    if (payload.sub_operation === "select_all") {
+      body.params = {
+        features: ["year", "month", "day", "day_of_week", "is_weekend"],
+      };
+    } else {
+      body.params = { 
+        features: [payload.sub_operation] 
+      };
+    }
+  }
+
+  // 2️⃣ Transformation
+  else if (selectedCategory === "transformation") {
+    body.operation = "transformation";
+    body.sub_operation = selectedOp; // Use selectedOp directly
+
+    // Handle binning parameters
+    if (selectedOp === "binning") {
+      if (payload.sub_operation === "equal_width" || payload.sub_operation === "equal_frequency") {
+        body.params = {
+          method: payload.sub_operation,
+          bins: payload.extra_value ? parseInt(payload.extra_value) : 5,
+        };
+      } else if (payload.sub_operation === "custom_bins") {
+        try {
+          body.params = {
+            method: "custom",
+            bins: JSON.parse(payload.extra_value || "[]"),
+          };
+        } catch {
+          toast.error("Invalid JSON format for custom bins. Expected array like [0, 25, 50, 75, 100]");
+          return;
+        }
+      }
+    }
+    // For standardize, normalize, sqrt - no additional params needed
+    // These operations don't have sub_operations, so body.sub_operation = selectedOp is correct
+  }
+
+  // 3️⃣ Categorical Encoding
+  else if (selectedCategory === "categorical_encoding") {
+    body.operation = "categorical_encoding";
+    body.sub_operation = selectedOp; // Use selectedOp directly (label_encoding, one_hot_encoding, binary_encoding)
+    // No additional params needed for encoding operations
+  }
+
+  // 4️⃣ Interaction Features
+  else if (selectedCategory === "interaction") {
+    body.operation = "interaction";
+
+    // Map UI operation names to backend-friendly names
+    if (selectedOp === "multiplicative_interaction") {
+      body.sub_operation = "multiply";
+    } else if (selectedOp === "division_ratio") {
+      body.sub_operation = "divide";
+    } else if (selectedOp === "addition_subtraction") {
+      // Use the actual sub_operation from payload (add or subtract)
+      body.sub_operation = payload.sub_operation;
+    }
+
+    // All interaction operations need a second column
+    if (payload.extra_value && payload.extra_value.trim()) {
+      body.params = {
+        column2: payload.extra_value.trim(),
+      };
+    } else {
+      toast.error("Please provide the second column name for interaction.");
+      return;
+    }
+  }
+
+  console.log("Sending payload →", body);
+
+  try {
+    const token = localStorage.getItem("token");
+
+    const res = await axios.post(url, body, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      withCredentials: true,
+    });
+
+    console.log("✔ Applied Operation Response:", res.data);
+
+    toast.success(
+      res?.data?.message || "Feature engineering applied successfully!",
+      {
+        style: {
+          background: "#4b4a48",
+          color: "#ffffff",
+        },
+      }
+    );
+
+    await fetchPreviewData();
+  } catch (err) {
+    console.error("❌ Error applying operation:", err);
+
+    toast.error(
+      err?.response?.data?.message || "Failed to apply feature engineering."
+    );
+  } finally {
+    setShowPopup(false);
+  }
+};
 
   const currentSubOps =
     (selectedCategory &&
