@@ -284,6 +284,14 @@ const FeatureEngineering = () => {
         <h2 className="text-lg font-semibold mb-4 text-primary text-center">
           Feature Engineering
         </h2>
+{/* Guidance Bar */}
+<div className="mb-5 p-3 border border-borderLight rounded-md bg-accentBlue/10 text-sm text-red-500">
+  <span className="font-medium text-red-600">Note:<br/></span>{" "}
+  Use <span className="font-medium">Transformation & Interaction</span> for{" "}
+  <span className="font-medium">numerical data</span>, and{" "}
+  <span className="font-medium">Categorical Encoding</span> for{" "}
+  <span className="font-medium">categorical/text data</span>.
+</div>
 
         {!selectedCategory ? (
           <p className="text-center text-primaryHover opacity-50 text-sm mt-10">
