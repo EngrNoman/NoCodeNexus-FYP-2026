@@ -5,6 +5,7 @@ const path = require("path");
 exports.updateDtype = async (req, res) => {
   try {
     const { file_id, column_types } = req.body; // 👈 frontend sends array of {column, dtype}
+    console.log("🔹 Received updateDtype request:", { file_id, column_types });
 
     if (!file_id || !column_types) {
       return res.status(400).json({ message: "Missing required fields" });

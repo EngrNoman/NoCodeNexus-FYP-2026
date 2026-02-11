@@ -48,7 +48,8 @@ def main():
         "float": "float64",
         "str": "object",
         "date": "datetime64[ns]",
-        "bool": "bool"
+        "bool": "bool",
+        # "numeric": "int64"
     }
 
     success_columns = []
