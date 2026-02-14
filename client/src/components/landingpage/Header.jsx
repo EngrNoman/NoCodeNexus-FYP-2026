@@ -6,22 +6,26 @@ const Header = () => {
   const navigate = useNavigate();
 
   return (
-    <header className="bg-lightBg px-6 py-4 text-black shadow-md">
+    <header className="bg-white/80 backdrop-blur-md border-b border-borderLight px-6 py-4 text-black sticky top-0 z-50">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         
         {/* Left: Logo + Name */}
         <div className="flex items-center gap-3">
-          <img src={logolight} alt="logo"  className="w-14 h-14 rounded-full" />
-          
+          <img 
+            src={logolight} 
+            alt="logo" 
+            className="w-12 h-12 rounded-full ring-2 ring-primary/20 shadow-sm" 
+          />
+          <span className="text-xl font-bold text-primary hidden sm:block">Prepixus</span>
         </div>
 
         {/* Center: Navigation */}
-        <nav className="flex items-center border border-borderLight bg-white rounded-full p-1 shadow-sm">
+        <nav className="hidden md:flex items-center gap-1 bg-gray-50/50 rounded-full p-1.5 border border-borderLight">
           <button
             onClick={() => {
               document.getElementById("aboutus")?.scrollIntoView({ behavior: "smooth" });
             }}
-            className="px-6 py-2 rounded-full text-black transition-colors duration-300 hover:bg-primary hover:text-white"
+            className="px-5 py-2 rounded-full text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-primary hover:text-white hover:shadow-sm"
           >
             About Us
           </button>
@@ -29,7 +33,7 @@ const Header = () => {
             onClick={() => {
               document.getElementById("contactus")?.scrollIntoView({ behavior: "smooth" });
             }}
-            className="px-6 py-2 rounded-full text-black transition-colors duration-300 hover:bg-primary hover:text-white"
+            className="px-5 py-2 rounded-full text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-primary hover:text-white hover:shadow-sm"
           >
             Contact Us
           </button>
@@ -39,16 +43,16 @@ const Header = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate("/login")}
-            className="px-4 py-2 border border-borderLight rounded-md hover:bg-primary hover:text-white transition"
+            className="px-5 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-gray-100 transition-all duration-200"
           >
             Login
           </button>
 
           <button
             onClick={() => navigate("/signup")}
-            className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primaryHover transition"
+            className="px-5 py-2 bg-gradient-to-r from-primary to-primaryHover text-white text-sm font-medium rounded-lg hover:shadow-lg hover:scale-105 transition-all duration-200"
           >
-            Signup
+            Sign Up
           </button>
         </div>
       </div>
