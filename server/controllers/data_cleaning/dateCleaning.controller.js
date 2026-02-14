@@ -6,6 +6,7 @@ const FileModel = require("../../models/File");
 exports.cleanDate = async (req, res) => {
   try {
     const { file_id, column_name, operation, sub_operation, params } = req.body;
+    console.log("Received date cleaning request:", { file_id, column_name, operation, sub_operation, params });
 
     if (!file_id || !column_name || !operation) {
       return res.status(400).json({

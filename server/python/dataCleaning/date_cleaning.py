@@ -20,9 +20,11 @@ FORMAT_MAP = {
 # DATE FORMATTING
 # -------------------------
 def handle_date_formatting(df, col, sub_operation, params):
+    # print(f"Handling date formatting for column: {col}, sub_operation: {sub_operation}")
     if sub_operation == "select_format":
         user_format = params.get("selected_format")
         python_format = FORMAT_MAP.get(user_format)
+        # print(f"User selected format: {user_format}, Python format: {python_format}")
 
         if python_format is None:
             return None, f"Invalid format: {user_format}"

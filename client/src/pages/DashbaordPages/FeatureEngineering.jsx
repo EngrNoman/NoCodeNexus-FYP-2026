@@ -292,7 +292,6 @@ const FeatureEngineering = () => {
   <span className="font-medium">Categorical Encoding</span> for{" "}
   <span className="font-medium">categorical/text data</span>.
 </div>
-
         {!selectedCategory ? (
           <p className="text-center text-primaryHover opacity-50 text-sm mt-10">
             Select a category to view operations
