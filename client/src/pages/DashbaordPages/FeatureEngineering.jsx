@@ -278,187 +278,186 @@ const FeatureEngineering = () => {
   }
 
   return (
-    <div className="flex h-screen bg-lightBg text-primary">
-      {/* Sidebar */}
-      <div className="w-64 bg-lightBg text-primary border-r border-borderLight shadow-lg p-4 overflow-auto">
-        <h2 className="text-lg font-semibold mb-4 text-primary text-center">
-          Feature Engineering
-        </h2>
-{/* Guidance Bar */}
-<div className="mb-5 p-3 border border-borderLight rounded-md bg-accentBlue/10 text-sm text-red-500">
-  <span className="font-medium text-red-600">Note:<br/></span>{" "}
-  Use <span className="font-medium">Transformation & Interaction</span> for{" "}
-  <span className="font-medium">numerical data</span>, and{" "}
-  <span className="font-medium">Categorical Encoding</span> for{" "}
-  <span className="font-medium">categorical/text data</span>.
-</div>
-        {!selectedCategory ? (
-          <p className="text-center text-primaryHover opacity-50 text-sm mt-10">
-            Select a category to view operations
-          </p>
-        ) : (
-          <>
-            <button
-              onClick={() => {
-                setSelectedCategory("");
-                setSelectedOp("");
-              }}
-              className="w-full flex justify-center items-center px-3 py-2 mb-4 rounded-lg border border-borderLight text-sm font-medium transition hover:bg-primary/10"
-            >
-              Change Category
-            </button>
+   <div className="flex h-screen bg-white text-gray-900">
+  {/* Sidebar */}
+  <div className="w-64 bg-white text-gray-900 border-r border-gray-200 shadow-lg p-4 overflow-auto">
+    <h2 className="text-lg font-semibold mb-4 text-gray-900 text-center">
+      Feature Engineering
+    </h2>
 
-            <h3 className="text-sm font-semibold text-primary mb-3 text-center uppercase tracking-wide">
-              {labelForCategory(selectedCategory)}
-            </h3>
+    {/* Guidance Bar */}
+    <div className="mb-5 p-3 border border-gray-200 rounded-md bg-orange-50 text-sm text-orange-700">
+      <span className="font-medium text-orange-600">Note:<br/></span>{" "}
+      Use <span className="font-medium">Transformation & Interaction</span> for{" "}
+      <span className="font-medium">numerical data</span>, and{" "}
+      <span className="font-medium">Categorical Encoding</span> for{" "}
+      <span className="font-medium">categorical/text data</span>.
+    </div>
 
-            {Object.keys(operationsByCategory[selectedCategory] || {}).map((op) => (
+    {!selectedCategory ? (
+      <p className="text-center text-gray-400 opacity-50 text-sm mt-10">
+        Select a category to view operations
+      </p>
+    ) : (
+      <>
+        <button
+          onClick={() => {
+            setSelectedCategory("");
+            setSelectedOp("");
+          }}
+          className="w-full flex justify-center items-center px-3 py-2 mb-4 rounded-lg border border-gray-200 text-sm font-medium transition hover:bg-orange-50"
+        >
+          Change Category
+        </button>
+
+        <h3 className="text-sm font-semibold text-gray-900 mb-3 text-center uppercase tracking-wide">
+          {labelForCategory(selectedCategory)}
+        </h3>
+
+        {Object.keys(operationsByCategory[selectedCategory] || {}).map((op) => (
+          <button
+            key={op}
+            onClick={() => handleOperationClick(op)}
+            className={`w-full text-left px-3 py-2.5 mb-2 rounded-lg border text-sm font-medium transition
+              ${
+                selectedOp === op
+                  ? "bg-orange-100 border-orange-500 text-gray-900 shadow-sm"
+                  : "border-gray-200 hover:bg-orange-50 hover:border-orange-300"
+              }
+            `}
+          >
+            {labelForOperation(op)}
+          </button>
+        ))}
+      </>
+    )}
+  </div>
+
+  {/* Main Content */}
+  <div className="flex-1 p-6 overflow-auto relative">
+    <div className="flex items-center justify-between mb-6">
+      <h1 className="text-2xl font-bold text-gray-900">Feature Engineering</h1>
+
+      <div className="relative">
+        <button
+          onClick={() => setShowDropdown(!showDropdown)}
+          className="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 transition px-4 py-2 rounded-lg text-sm font-semibold text-white"
+        >
+          {selectedCategory
+            ? labelForCategory(selectedCategory)
+            : "Select Category"}
+          <ChevronDown size={16} />
+        </button>
+
+        {showDropdown && (
+          <div className="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-lg z-20">
+            {categories.map((cat) => (
               <button
-                key={op}
-                onClick={() => handleOperationClick(op)}
-                className={`w-full text-left px-3 py-2.5 mb-2 rounded-lg border text-sm font-medium transition
+                key={cat}
+                onClick={() => handleSelectCategory(cat)}
+                className={`w-full text-left px-4 py-2.5 text-sm transition 
                   ${
-                    selectedOp === op
-                      ? "bg-accentBlue/20 border-accentBlue text-primary shadow-sm"
-                      : "border-borderLight hover:bg-accentBlue/10 hover:border-accentBlue/50"
-                  }
-                `}
+                    selectedCategory === cat
+                      ? "bg-orange-600 text-white font-medium"
+                      : "text-gray-500 hover:bg-orange-50"
+                  }`}
               >
-                {labelForOperation(op)}
+                {labelForCategory(cat)}
               </button>
             ))}
-          </>
-        )}
-      </div>
-
-      {/* Main Content */}
-      <div className="flex-1 p-6 overflow-auto relative">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold">Feature Engineering</h1>
-
-          <div className="relative">
-            <button
-              onClick={() => setShowDropdown(!showDropdown)}
-              className="flex items-center gap-2 bg-primary hover:bg-primaryHover transition px-4 py-2 rounded-lg text-sm font-semibold text-lightBg"
-            >
-              {selectedCategory
-                ? labelForCategory(selectedCategory)
-                : "Select Category"}
-              <ChevronDown size={16} />
-            </button>
-
-            {showDropdown && (
-              <div className="absolute right-0 mt-2 w-56 bg-lightBg border border-borderLight rounded-lg shadow-lg z-20">
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => handleSelectCategory(cat)}
-                    className={`w-full text-left px-4 py-2.5 text-sm transition 
-                      ${
-                        selectedCategory === cat
-                          ? "bg-primary text-lightBg font-medium"
-                          : "text-primaryHover hover:bg-primary/10"
-                      }`}
-                  >
-                    {labelForCategory(cat)}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Info Bar */}
-        {(selectedCategory || selectedColumn || selectedOp) && (
-          <div className="p-4 border border-borderLight rounded-md mb-5 shadow-sm bg-lightBg">
-            {selectedColumn && (
-              <p className="text-sm text-primaryHover mb-1">
-                Selected Column:{" "}
-                <span className="font-medium text-primary">
-                  {selectedColumn}
-                </span>
-              </p>
-            )}
-
-            {selectedCategory && (
-              <p className="text-sm text-primaryHover mb-1">
-                Category:{" "}
-                <span className="font-medium text-primary">
-                  {labelForCategory(selectedCategory)}
-                </span>
-              </p>
-            )}
-
-            {selectedOp && (
-              <p className="text-sm text-primaryHover">
-                Operation:{" "}
-                <span className="font-medium text-primary">
-                  {labelForOperation(selectedOp)}
-                </span>
-              </p>
-            )}
           </div>
         )}
-
-        <DataTable
-          tableData={tableData}
-          loading={loading}
-          error={error}
-          selectedColumn={selectedColumn}
-          setSelectedColumn={(col) => {
-            setSelectedColumn(col);
-          }}
-          setSelectedType={() => {}}
-          setSelectedOp={() => {}}
-        />
       </div>
-
-      {/* Bottom Action Buttons */}
-      <div className="fixed bottom-6 right-6 flex flex-col gap-3 z-30">
-        <button
-          onClick={() => navigate(`/dashboard/cleaning/${fileId}`)}
-          className="
-            px-5 py-3
-            rounded-lg
-            bg-lightBg
-            border border-borderLight
-            text-primary
-            text-sm font-semibold
-            shadow-md
-            hover:bg-primary hover:text-lightBg
-            transition
-          "
-        >
-          ← Back to Cleaning
-        </button>
-
-        <button
-          onClick={() => navigate(`/dashboard/pca/${fileId}`)}
-          className="
-            px-5 py-3
-            rounded-lg
-            bg-primary
-            text-lightBg
-            text-sm font-semibold
-            shadow-md
-            hover:bg-primaryHover
-            transition
-          "
-        >
-          Move to PCA →
-        </button>
-      </div>
-
-      {showPopup && (
-        <OperationPopup
-          selectedOp={selectedOp}
-          selectedType={selectedCategory}
-          subOps={currentSubOps}
-          onClose={() => setShowPopup(false)}
-          onApply={handleApplyOperation}
-        />
-      )}
     </div>
+
+    {/* Info Bar */}
+    {(selectedCategory || selectedColumn || selectedOp) && (
+      <div className="p-4 border border-gray-200 rounded-md mb-5 shadow-sm bg-white">
+        {selectedColumn && (
+          <p className="text-sm text-gray-500 mb-1">
+            Selected Column:{" "}
+            <span className="font-medium text-gray-900">{selectedColumn}</span>
+          </p>
+        )}
+
+        {selectedCategory && (
+          <p className="text-sm text-gray-500 mb-1">
+            Category:{" "}
+            <span className="font-medium text-gray-900">
+              {labelForCategory(selectedCategory)}
+            </span>
+          </p>
+        )}
+
+        {selectedOp && (
+          <p className="text-sm text-gray-500">
+            Operation:{" "}
+            <span className="font-medium text-gray-900">
+              {labelForOperation(selectedOp)}
+            </span>
+          </p>
+        )}
+      </div>
+    )}
+
+    <DataTable
+      tableData={tableData}
+      loading={loading}
+      error={error}
+      selectedColumn={selectedColumn}
+      setSelectedColumn={(col) => setSelectedColumn(col)}
+      setSelectedType={() => {}}
+      setSelectedOp={() => {}}
+    />
+  </div>
+
+  {/* Bottom Action Buttons */}
+  <div className="fixed bottom-6 right-6 flex flex-col gap-3 z-30">
+    <button
+      onClick={() => navigate(`/dashboard/cleaning/${fileId}`)}
+      className="
+        px-5 py-3
+        rounded-lg
+        bg-white
+        border border-gray-200
+        text-gray-900
+        text-sm font-semibold
+        shadow-md
+        hover:bg-orange-600 hover:text-white
+        transition
+      "
+    >
+      ← Back to Cleaning
+    </button>
+
+    <button
+      onClick={() => navigate(`/dashboard/pca/${fileId}`)}
+      className="
+        px-5 py-3
+        rounded-lg
+        bg-orange-600
+        text-white
+        text-sm font-semibold
+        shadow-md
+        hover:bg-orange-700
+        transition
+      "
+    >
+      Move to PCA →
+    </button>
+  </div>
+
+  {showPopup && (
+    <OperationPopup
+      selectedOp={selectedOp}
+      selectedType={selectedCategory}
+      subOps={currentSubOps}
+      onClose={() => setShowPopup(false)}
+      onApply={handleApplyOperation}
+    />
+  )}
+</div>
+
   );
 };
 

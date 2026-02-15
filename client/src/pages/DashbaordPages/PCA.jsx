@@ -198,254 +198,249 @@ const PCA = () => {
   }
 
   return (
-    <div className="min-h-screen bg-lightBg text-primary p-6">
-      {/* Header */}
-      <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-3xl font-bold mb-2">
-              Principal Component Analysis (PCA)
-            </h1>
-            <p className="text-sm text-primaryHover">
-              Reduce dimensionality by selecting numeric columns
-            </p>
-          </div>
+   <div className="min-h-screen bg-white text-gray-900 p-6">
+  {/* Header */}
+  <div className="max-w-7xl mx-auto">
+    <div className="flex items-center justify-between mb-6">
+      <div>
+        <h1 className="text-3xl font-bold mb-2 text-gray-900">
+          Principal Component Analysis (PCA)
+        </h1>
+        <p className="text-sm text-gray-500">
+          Reduce dimensionality by selecting numeric columns
+        </p>
+      </div>
 
+      {/* <button
+        onClick={() => navigate(`/dashboard/feature-engineering/${fileId}`)}
+        className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-900 rounded-lg text-sm font-semibold transition"
+      >
+        ← Back to Feature Engineering
+      </button> */}
+      <button
+        onClick={() => navigate(`/dashboard/download/${fileId}`)}
+        className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-sm font-semibold flex items-center gap-2"
+      >
+        <Download size={16} />
+        Download Data
+      </button>
+    </div>
+
+    {/* Info Card */}
+    <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6 flex items-start gap-3">
+      <Info className="text-red-700 mt-0.5" size={20} />
+      <div className="text-sm text-red-800">
+        <p className="font-semibold mb-1">How PCA Works:</p>
+        <p>
+          Select at least 2 numeric columns. PCA will create new features
+          (principal components) that capture the most variance in your
+          data. This helps reduce dimensions while preserving information.
+        </p>
+      </div>
+    </div>
+
+    {/* Main Content */}
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* Left: Column Selection */}
+      <div className="lg:col-span-2 bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-semibold text-gray-900">
+            Select Numeric Columns ({selectedColumns.length} selected)
+          </h2>
           <button
-            onClick={() => navigate(`/dashboard/feature-engineering/${fileId}`)}
-            className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-primary rounded-lg text-sm font-semibold transition"
+            onClick={handleSelectAll}
+            className="text-sm text-gray-900 hover:text-gray-700 underline font-medium"
           >
-            ← Back to Feature Engineering
+            {selectedColumns.length === numericColumns.length
+              ? "Deselect All"
+              : "Select All"}
           </button>
-          <button
-              onClick={() => navigate(`/dashboard/download/${fileId}`)}
-              className="px-4 py-2 bg-primary hover:bg-primaryHover text-lightBg rounded-lg text-sm font-semibold flex items-center gap-2"
-            >
-              <Download size={16} />
-              Download Data
-            </button>
         </div>
 
-        {/* Info Card */}
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6 flex items-start gap-3">
-          <Info className="text-red-700 mt-0.5" size={20} />
-          <div className="text-sm text-red-800">
-            <p className="font-semibold mb-1">How PCA Works:</p>
-            <p>
-              Select at least 2 numeric columns. PCA will create new features
-              (principal components) that capture the most variance in your
-              data. This helps reduce dimensions while preserving information.
-            </p>
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-orange-600"></div>
           </div>
-        </div>
-
-        {/* Main Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left: Column Selection */}
-          <div className="lg:col-span-2 bg-white border border-borderLight rounded-lg p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold">
-                Select Numeric Columns ({selectedColumns.length} selected)
-              </h2>
+        ) : error ? (
+          <div className="text-red-500 text-center py-12">{error}</div>
+        ) : numericColumns.length === 0 ? (
+          <div className="text-center py-12 text-gray-400">
+            <p>No numeric columns found in this dataset.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {numericColumns.map((column) => (
               <button
-                onClick={handleSelectAll}
-                className="text-sm text-primary hover:text-primaryHover underline font-medium"
+                key={column}
+                onClick={() => toggleColumnSelection(column)}
+                className={`px-4 py-3 rounded-lg border-2 text-sm font-medium transition ${
+                  selectedColumns.includes(column)
+                    ? "bg-orange-600 text-white border-orange-600"
+                    : "bg-white text-gray-900 border-gray-200 hover:border-orange-600"
+                }`}
               >
-                {selectedColumns.length === numericColumns.length
-                  ? "Deselect All"
-                  : "Select All"}
+                {column}
               </button>
-            </div>
+            ))}
+          </div>
+        )}
+      </div>
 
-            {loading ? (
-              <div className="flex items-center justify-center py-12">
-                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-              </div>
-            ) : error ? (
-              <div className="text-red-500 text-center py-12">{error}</div>
-            ) : numericColumns.length === 0 ? (
-              <div className="text-center py-12 text-primaryHover">
-                <p>No numeric columns found in this dataset.</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {numericColumns.map((column) => (
+      {/* Right: PCA Options */}
+      <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
+        <h2 className="text-lg font-semibold mb-4 text-gray-900">PCA Options</h2>
+
+        {/* Method Selection */}
+        <div className="mb-4">
+          <label className="block text-sm font-medium text-gray-500 mb-2">
+            Component Selection Method
+          </label>
+          <div className="relative">
+            <button
+              onClick={() => setShowMethodDropdown(!showMethodDropdown)}
+              className="w-full flex items-center justify-between px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium hover:border-orange-600 transition"
+            >
+              {methodLabels[pcaMethod]}
+              <ChevronDown size={16} />
+            </button>
+
+            {showMethodDropdown && (
+              <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg z-20">
+                {Object.keys(methodLabels).map((method) => (
                   <button
-                    key={column}
-                    onClick={() => toggleColumnSelection(column)}
-                    className={`px-4 py-3 rounded-lg border-2 text-sm font-medium transition ${
-                      selectedColumns.includes(column)
-                        ? "bg-primary text-lightBg border-primary"
-                        : "bg-white text-primary border-borderLight hover:border-primary"
+                    key={method}
+                    onClick={() => {
+                      setPcaMethod(method);
+                      setShowMethodDropdown(false);
+                    }}
+                    className={`w-full text-left px-4 py-2 text-sm transition ${
+                      pcaMethod === method
+                        ? "bg-orange-600 text-white"
+                        : "hover:bg-orange-50 text-gray-900"
                     }`}
                   >
-                    {column}
+                    {methodLabels[method]}
                   </button>
                 ))}
               </div>
             )}
           </div>
-
-          {/* Right: PCA Options */}
-          <div className="bg-white border border-borderLight rounded-lg p-6 shadow-sm">
-            <h2 className="text-lg font-semibold mb-4">PCA Options</h2>
-
-            {/* Method Selection */}
-            <div className="mb-4">
-              <label className="block text-sm font-medium text-primaryHover mb-2">
-                Component Selection Method
-              </label>
-              <div className="relative">
-                <button
-                  onClick={() => setShowMethodDropdown(!showMethodDropdown)}
-                  className="w-full flex items-center justify-between px-4 py-2 border border-borderLight rounded-lg text-sm font-medium hover:border-primary transition"
-                >
-                  {methodLabels[pcaMethod]}
-                  <ChevronDown size={16} />
-                </button>
-
-                {showMethodDropdown && (
-                  <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-borderLight rounded-lg shadow-lg z-20">
-                    {Object.keys(methodLabels).map((method) => (
-                      <button
-                        key={method}
-                        onClick={() => {
-                          setPcaMethod(method);
-                          setShowMethodDropdown(false);
-                        }}
-                        className={`w-full text-left px-4 py-2 text-sm transition ${
-                          pcaMethod === method
-                            ? "bg-primary text-lightBg"
-                            : "hover:bg-primary/10"
-                        }`}
-                      >
-                        {methodLabels[method]}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* N Components Input */}
-            {pcaMethod === "n_components" && (
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-primaryHover mb-2">
-                  Number of Components
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max={selectedColumns.length || 10}
-                  value={nComponents}
-                  onChange={(e) => setNComponents(parseInt(e.target.value))}
-                  className="w-full px-4 py-2 border border-borderLight rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-                <p className="text-xs text-primaryHover mt-1">
-                  Max: {selectedColumns.length || "N"} (selected columns)
-                </p>
-              </div>
-            )}
-
-            {/* Variance Threshold Input */}
-            {pcaMethod === "variance" && (
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-primaryHover mb-2">
-                  Variance Threshold (0-1)
-                </label>
-                <input
-                  type="number"
-                  min="0.01"
-                  max="1"
-                  step="0.05"
-                  value={varianceThreshold}
-                  onChange={(e) =>
-                    setVarianceThreshold(parseFloat(e.target.value))
-                  }
-                  className="w-full px-4 py-2 border border-borderLight rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-                <p className="text-xs text-primaryHover mt-1">
-                  e.g., 0.95 = Keep 95% of variance
-                </p>
-              </div>
-            )}
-
-            {/* All Components Info */}
-            {pcaMethod === "all" && (
-              <div className="mb-4 p-3 bg-gray-50 border border-gray-200 rounded-lg">
-                <p className="text-xs text-primaryHover">
-                  All possible components will be generated (equal to the
-                  number of selected columns).
-                </p>
-              </div>
-            )}
-
-            {/* Apply Button */}
-            <button
-              onClick={handleApplyPCA}
-              disabled={applying || selectedColumns.length < 2}
-              className={`w-full py-3 rounded-lg font-semibold transition ${
-                applying || selectedColumns.length < 2
-                  ? "bg-gray-200 text-gray-400 cursor-not-allowed"
-                  : "bg-primary hover:bg-primaryHover text-lightBg"
-              }`}
-            >
-              {applying ? "Applying PCA..." : "Apply PCA"}
-            </button>
-
-            {selectedColumns.length > 0 && selectedColumns.length < 2 && (
-              <p className="text-xs text-red-500 mt-2 text-center">
-                Select at least 2 columns to apply PCA
-              </p>
-            )}
-          </div>
         </div>
 
-        {/* Preview Table */}
-        {tableData.length > 0 && (
-          <div className="mt-6 bg-white border border-borderLight rounded-lg p-6 shadow-sm">
-            <h2 className="text-lg font-semibold mb-4">Data Preview</h2>
-            <div className="overflow-x-auto">
-              <table className="min-w-full border-collapse">
-                <thead>
-                  <tr className="bg-gray-50">
-                    {Object.keys(tableData[0]).map((col) => (
-                      <th
-                        key={col}
-                        className="px-4 py-2 text-left text-xs font-semibold text-primaryHover border-b border-borderLight"
-                      >
-                        {col}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {tableData.slice(0, 5).map((row, idx) => (
-                    <tr key={idx} className="hover:bg-gray-50">
-                      {Object.values(row).map((val, i) => (
-                        <td
-                          key={i}
-                          className="px-4 py-2 text-sm text-primary border-b border-borderLight"
-                        >
-                          {val}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {tableData.length > 5 && (
-                <p className="text-xs text-primaryHover mt-2 text-center">
-                  Showing 5 of {tableData.length} rows
-                </p>
-              )}
-            </div>
+        {/* Inputs */}
+        {pcaMethod === "n_components" && (
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-500 mb-2">
+              Number of Components
+            </label>
+            <input
+              type="number"
+              min="1"
+              max={selectedColumns.length || 10}
+              value={nComponents}
+              onChange={(e) => setNComponents(parseInt(e.target.value))}
+              className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-600"
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              Max: {selectedColumns.length || "N"} (selected columns)
+            </p>
           </div>
         )}
+
+        {pcaMethod === "variance" && (
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-500 mb-2">
+              Variance Threshold (0-1)
+            </label>
+            <input
+              type="number"
+              min="0.01"
+              max="1"
+              step="0.05"
+              value={varianceThreshold}
+              onChange={(e) => setVarianceThreshold(parseFloat(e.target.value))}
+              className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-600"
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              e.g., 0.95 = Keep 95% of variance
+            </p>
+          </div>
+        )}
+
+        {pcaMethod === "all" && (
+          <div className="mb-4 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+            <p className="text-xs text-gray-500">
+              All possible components will be generated (equal to the
+              number of selected columns).
+            </p>
+          </div>
+        )}
+
+        {/* Apply Button */}
+        <button
+          onClick={handleApplyPCA}
+          disabled={applying || selectedColumns.length < 2}
+          className={`w-full py-3 rounded-lg font-semibold transition ${
+            applying || selectedColumns.length < 2
+              ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+              : "bg-orange-600 hover:bg-orange-700 text-white"
+          }`}
+        >
+          {applying ? "Applying PCA..." : "Apply PCA"}
+        </button>
+
+        {selectedColumns.length > 0 && selectedColumns.length < 2 && (
+          <p className="text-xs text-red-500 mt-2 text-center">
+            Select at least 2 columns to apply PCA
+          </p>
+        )}
       </div>
-      
     </div>
-    
+
+    {/* Preview Table */}
+    {tableData.length > 0 && (
+      <div className="mt-6 bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
+        <h2 className="text-lg font-semibold mb-4 text-gray-900">Data Preview</h2>
+        <div className="overflow-x-auto">
+          <table className="min-w-full border-collapse">
+            <thead>
+              <tr className="bg-gray-50">
+                {Object.keys(tableData[0]).map((col) => (
+                  <th
+                    key={col}
+                    className="px-4 py-2 text-left text-xs font-semibold text-gray-500 border-b border-gray-200"
+                  >
+                    {col}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {tableData.slice(0, 5).map((row, idx) => (
+                <tr key={idx} className="hover:bg-gray-50">
+                  {Object.values(row).map((val, i) => (
+                    <td
+                      key={i}
+                      className="px-4 py-2 text-sm text-gray-900 border-b border-gray-200"
+                    >
+                      {val}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {tableData.length > 5 && (
+            <p className="text-xs text-gray-500 mt-2 text-center">
+              Showing 5 of {tableData.length} rows
+            </p>
+          )}
+        </div>
+      </div>
+    )}
+  </div>
+</div>
+
   );
 };
 

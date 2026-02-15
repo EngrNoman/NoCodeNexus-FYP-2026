@@ -20,7 +20,7 @@ const Cleaning = () => {
   const [showPopup, setShowPopup] = useState(false);
   const [dtypeApplied, setDtypeApplied] = useState(false);
 
-  const dataTypes = ["date", "numeric", "categorical", "boolean"];
+  const dataTypes = ["date", "int", "float", "categorical", "boolean"];
 
   const operationsByType = {
     date: {
@@ -49,7 +49,7 @@ const Cleaning = () => {
       remove_duplicates: []
     },
 
-    numeric: {
+    int: {
       fill_missing: ["mean", "median", "mode", "forward_fill", "backward_fill", "custom"],
       remove_outliers: [
         "remove_rows",
@@ -58,7 +58,20 @@ const Cleaning = () => {
         "replace_custom",
       ],
       fix_invalid: ["neg_to_zero", "replace_custom", "remove_rows"],
-      round: ["integer", "decimals"],
+      round: ["integer"],
+      remove_duplicates: [],
+    },
+
+    float: {
+      fill_missing: ["mean", "median", "mode", "forward_fill", "backward_fill", "custom"],
+      remove_outliers: [
+        "remove_rows",
+        "replace_median",
+        "replace_mean",
+        "replace_custom",
+      ],
+      fix_invalid: ["neg_to_zero", "replace_custom", "remove_rows"],
+      round: ["decimals"],
       remove_duplicates: [],
     },
 
@@ -139,18 +152,71 @@ const Cleaning = () => {
       );
 
       console.log("Update Response:", res.data);
-      toast.success("Datatype updated successfully!", {
-        style: {
-          background: "#4b4a48",
-          color: "#ffffff",
-        },
-      });
 
-      setDtypeApplied(true);
+      // Handle nested response structure
+      const responseData = res.data?.data || res.data;
+      const status = responseData?.data?.status || responseData?.status;
+      const successColumns = responseData?.data?.success_columns || responseData?.success_columns || [];
+      const failedColumns = responseData?.data?.failed_columns || responseData?.failed_columns || [];
+
+      // Show detailed feedback based on the response
+      if (status === "partial_failure" || failedColumns.length > 0) {
+        // Show failures
+        failedColumns.forEach(failObj => {
+          const columnName = Object.keys(failObj)[0];
+          const errorMsg = failObj[columnName];
+          toast.error(`${columnName}: ${errorMsg}`, {
+            style: {
+              background: "#ef4444",
+              color: "#ffffff",
+            },
+            autoClose: 5000,
+          });
+        });
+
+        // Show successes if any
+        if (successColumns.length > 0) {
+          successColumns.forEach(successObj => {
+            toast.success(`${successObj.column} → ${successObj.applied_type}`, {
+              style: {
+                background: "#22c55e",
+                color: "#ffffff",
+              },
+              autoClose: 3000,
+            });
+          });
+        }
+      } else if (status === "updated" || successColumns.length > 0) {
+        // All successful
+        const message = responseData?.message || "Datatype updated successfully";
+        toast.success(message, {
+          style: {
+            background: "#22c55e",
+            color: "#ffffff",
+          },
+        });
+        setDtypeApplied(true);
+      } else {
+        // Fallback success message
+        toast.success("Datatype updated successfully!", {
+          style: {
+            background: "#22c55e",
+            color: "#ffffff",
+          },
+        });
+        setDtypeApplied(true);
+      }
+
       await fetchPreviewData();
     } catch (error) {
       console.error("Error updating data type:", error);
-      toast.error("Failed to update datatype.");
+      const errorMsg = error?.response?.data?.message || error?.response?.data?.data?.message || "Failed to update datatype.";
+      toast.error(errorMsg, {
+        style: {
+          background: "#ef4444",
+          color: "#ffffff",
+        },
+      });
     }
   };
 
@@ -175,12 +241,20 @@ const Cleaning = () => {
     }
 
     let endpoint = "";
-    if (selectedType === "date") endpoint = "date";
-    if (selectedType === "numeric") endpoint = "numeric";
-    if (selectedType === "categorical") endpoint = "categorical";
-    if (selectedType === "boolean") endpoint = "boolean";
-
-    const url = `http://localhost:5000/api/data-cleaning/${endpoint}`;
+    let url = "";
+    
+    // Special handling for date_formatting operation - it uses a different endpoint
+    if (payload.operation === "date_formatting") {
+      url = "http://localhost:5000/api/data-cleaning/update-date-format";
+    } else {
+      // Regular operations use type-based endpoints
+      if (selectedType === "date") endpoint = "date";
+      if (selectedType === "int") endpoint = "int";
+      if (selectedType === "float") endpoint = "float";
+      if (selectedType === "categorical") endpoint = "categorical";
+      if (selectedType === "boolean") endpoint = "boolean";
+      url = `http://localhost:5000/api/data-cleaning/${endpoint}`;
+    }
 
     const params = {};
 
@@ -210,13 +284,29 @@ const Cleaning = () => {
       params.date_format = payload.sub_operation;
     }
 
-    const body = {
-      file_id: fileId,
-      column_name: selectedColumn,
-      operation: payload.operation,
-      sub_operation: payload.sub_operation,
-      params: params
-    };
+    // Build request body based on operation type
+    let body;
+    if (payload.operation === "date_formatting") {
+      // Date formatting uses different body structure - expects column_types array
+      body = {
+        file_id: fileId,
+        column_types: [
+          {
+            column: selectedColumn,
+            format: payload.sub_operation
+          }
+        ]
+      };
+    } else {
+      // Regular operations
+      body = {
+        file_id: fileId,
+        column_name: selectedColumn,
+        operation: payload.operation,
+        sub_operation: payload.sub_operation,
+        params: params
+      };
+    }
 
     console.log("Sending payload →", body);
 
@@ -233,21 +323,94 @@ const Cleaning = () => {
 
       console.log("✔ Applied Operation Response:", res.data);
 
-      toast.success(res?.data?.message || "Operation applied successfully!", {
-        style: {
-          background: "#4b4a48",
-          color: "#ffffff",
-        },
-      });
+      // Check if response has success: false
+      if (res.data.success === false) {
+        const errorMessage = res.data?.message || "Operation failed";
+        toast.error(errorMessage, {
+          style: {
+            background: "#ef4444",
+            color: "#ffffff",
+          },
+          autoClose: 5000,
+        });
+        await fetchPreviewData();
+        return;
+      }
+
+      // Handle nested response structure
+      const responseData = res.data?.data || res.data;
+      const status = responseData?.data?.status || responseData?.status;
+      const successColumns = responseData?.data?.success_columns || responseData?.success_columns || [];
+      const failedColumns = responseData?.data?.failed_columns || responseData?.failed_columns || [];
+      
+      // Get the important inner message if it exists
+      const innerMessage = responseData?.message;
+
+      // Show detailed feedback based on the response
+      if (status === "partial_failure" || failedColumns.length > 0) {
+        // Show failures with red toast
+        failedColumns.forEach(failObj => {
+          const columnName = Object.keys(failObj)[0];
+          const errorMsg = failObj[columnName];
+          toast.error(errorMsg, {
+            style: {
+              background: "#ef4444",
+              color: "#ffffff",
+            },
+            autoClose: 5000,
+          });
+        });
+
+        // Show successes if any with green toast
+        if (successColumns.length > 0) {
+          successColumns.forEach(successObj => {
+            const successMsg = successObj.applied_format 
+              ? `${successObj.column} → ${successObj.applied_format}`
+              : `${successObj.column} operation applied successfully`;
+            toast.success(successMsg, {
+              style: {
+                background: "#22c55e",
+                color: "#ffffff",
+              },
+              autoClose: 3000,
+            });
+          });
+        }
+      } else if (status === "updated" || successColumns.length > 0) {
+        // All successful - show green toast with inner message
+        const message = innerMessage || res?.data?.message || "Operation applied successfully!";
+        toast.success(message, {
+          style: {
+            background: "#22c55e",
+            color: "#ffffff",
+          },
+        });
+      } else {
+        // Fallback success message with green toast
+        const message = innerMessage || res?.data?.message || "Operation applied successfully!";
+        toast.success(message, {
+          style: {
+            background: "#22c55e",
+            color: "#ffffff",
+          },
+        });
+      }
 
       await fetchPreviewData();
 
     } catch (err) {
       console.error("❌ Error applying operation:", err);
 
-      toast.error(
-        err?.response?.data?.message || "Failed to apply operation."
-      );
+      // Handle error response with nested structure
+      const errorData = err?.response?.data?.data;
+      const errorMessage = errorData?.message || err?.response?.data?.message || "Failed to apply operation.";
+      
+      toast.error(errorMessage, {
+        style: {
+          background: "#ef4444",
+          color: "#ffffff",
+        },
+      });
 
     } finally {
       setShowPopup(false);
@@ -262,7 +425,8 @@ const Cleaning = () => {
     [];
 
   const labelForType = (type) => {
-    if (type === "numeric") return "Numeric";
+    if (type === "int") return "Integer";
+    if (type === "float") return "Float";
     if (type === "categorical") return "Categorical";
     if (type === "boolean") return "Boolean";
     if (type === "date") return "Date";
@@ -270,139 +434,140 @@ const Cleaning = () => {
   };
 
   return (
-    <div className="flex h-screen bg-lightBg text-primary">
-      <DataTypeSidebar
-        selectedType={selectedType}
-        selectedOp={selectedOp}
-        setSelectedOp={handleOperationClick}
-      />
+    <div className="flex h-screen bg-white text-gray-900">
+  <DataTypeSidebar
+    selectedType={selectedType}
+    selectedOp={selectedOp}
+    setSelectedOp={handleOperationClick}
+  />
 
-      <div className="flex-1 p-6 overflow-auto relative">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold">Data Cleaning</h1>
+  <div className="flex-1 p-6 overflow-auto relative">
+    <div className="flex items-center justify-between mb-6">
+      <h1 className="text-2xl font-bold text-gray-900">Data Cleaning</h1>
 
-          <div className="relative">
-            <button
-              onClick={() => setShowDropdown(!showDropdown)}
-              className="flex items-center gap-2 bg-primary hover:bg-primaryHover transition px-4 py-2 rounded-lg text-sm font-semibold text-lightBg"
-            >
-              {selectedType
-                ? `Type: ${labelForType(selectedType)}`
-                : "Select Data Type"}
-              <ChevronDown size={16} />
-            </button>
+      <div className="relative">
+        <button
+          onClick={() => setShowDropdown(!showDropdown)}
+          className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 transition px-4 py-2 rounded-lg text-sm font-semibold text-white"
+        >
+          {selectedType
+            ? `Type: ${labelForType(selectedType)}`
+            : "Select Data Type"}
+          <ChevronDown size={16} className="text-white" />
+        </button>
 
-            {showDropdown && (
-              <div className="absolute right-0 mt-2 w-44 bg-lightBg border border-borderLight rounded-lg shadow-lg z-20">
-                {dataTypes.map((type) => (
-                  <button
-                    key={type}
-                    onClick={() => handleSelectType(type)}
-                    className={`w-full text-left px-4 py-2 text-sm capitalize transition 
-                      ${selectedType === type
-                        ? "bg-primary text-lightBg"
-                        : "text-primaryHover hover:bg-primary/10"}`}
-                  >
-                    {labelForType(type)}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {(selectedType || selectedColumn || selectedOp) && (
-          <div
-            className={`p-4 border rounded-md mb-5 shadow-sm
-              ${dtypeApplied ? "opacity-50 cursor-not-allowed" : "bg-lightBg border-borderLight"}
-            `}
-          >
-            {selectedColumn && (
-              <p className="text-sm text-primaryHover">
-                Selected Column:{" "}
-                <span className="font-medium text-primary">
-                  {selectedColumn}
-                </span>
-              </p>
-            )}
-
-            {selectedType && (
-              <p className="text-sm text-primaryHover">
-                Data Type:{" "}
-                <span className="font-medium text-primary">
-                  {labelForType(selectedType)}
-                </span>
-              </p>
-            )}
-
-            {selectedOp && (
-              <p className="text-sm text-primaryHover">
-                Operation:{" "}
-                <span className="font-medium text-primary">
-                  {selectedOp.replace(/_/g, " ")}
-                </span>
-              </p>
-            )}
-
-            {selectedType && (
+        {showDropdown && (
+          <div className="absolute right-0 mt-2 w-44 bg-white border border-gray-200 rounded-lg shadow-lg z-20">
+            {dataTypes.map((type) => (
               <button
-                onClick={handleUpdateDtype}
-                disabled={dtypeApplied}
-                className={`mt-3 px-4 py-2 border rounded-md text-sm font-semibold transition
-                  ${
-                    dtypeApplied
-                      ? "bg-gray-200 text-gray-400 border-gray-300 cursor-not-allowed"
-                      : "border-borderLight bg-transparent text-primary hover:bg-primary hover:text-lightBg"
-                  }
-                `}
+                key={type}
+                onClick={() => handleSelectType(type)}
+                className={`w-full text-left px-4 py-2 text-sm capitalize transition 
+                  ${selectedType === type
+                    ? "bg-orange-500 text-white"
+                    : "text-gray-700 hover:bg-orange-50"}`}
               >
-                Apply Data Type
+                {labelForType(type)}
               </button>
-            )}
+            ))}
           </div>
         )}
-
-        <DataTable
-          tableData={tableData}
-          loading={loading}
-          error={error}
-          selectedColumn={selectedColumn}
-          setSelectedColumn={(col) => {
-            setSelectedColumn(col);
-            setDtypeApplied(false);
-          }}
-          setSelectedType={setSelectedType}
-          setSelectedOp={setSelectedOp}
-        />
       </div>
-
-      <button
-        onClick={() => navigate(`/dashboard/feature-engineering/${fileId}`)}
-        className="
-          fixed bottom-6 right-6
-          px-5 py-3
-          rounded-lg
-          bg-primary
-          text-lightBg
-          text-sm font-semibold
-          shadow-md
-          hover:bg-primaryHover
-          transition
-        "
-      >
-        Add Feature Engineering →
-      </button>
-
-      {showPopup && (
-        <OperationPopup
-          selectedOp={selectedOp}
-          selectedType={selectedType}
-          subOps={currentSubOps}
-          onClose={() => setShowPopup(false)}
-          onApply={handleApplyOperation}
-        />
-      )}
     </div>
+
+    {(selectedType || selectedColumn || selectedOp) && (
+      <div
+        className={`p-4 border rounded-md mb-5 shadow-sm
+          ${dtypeApplied
+            ? "opacity-50 cursor-not-allowed bg-gray-100 border-gray-300"
+            : "bg-white border-gray-200"
+          }`}
+      >
+        {selectedColumn && (
+          <p className="text-sm text-gray-600">
+            Selected Column:{" "}
+            <span className="font-medium text-gray-900">{selectedColumn}</span>
+          </p>
+        )}
+
+        {selectedType && (
+          <p className="text-sm text-gray-600">
+            Data Type:{" "}
+            <span className="font-medium text-gray-900">
+              {labelForType(selectedType)}
+            </span>
+          </p>
+        )}
+
+        {selectedOp && (
+          <p className="text-sm text-gray-600">
+            Operation:{" "}
+            <span className="font-medium text-gray-900">
+              {selectedOp.replace(/_/g, " ")}
+            </span>
+          </p>
+        )}
+
+        {selectedType && (
+          <button
+            onClick={handleUpdateDtype}
+            disabled={dtypeApplied}
+            className={`mt-3 px-4 py-2 border rounded-md text-sm font-semibold transition
+              ${
+                dtypeApplied
+                  ? "bg-gray-200 text-gray-400 border-gray-300 cursor-not-allowed"
+                  : "border-gray-200 bg-transparent text-gray-900 hover:bg-orange-50 hover:text-orange-600"
+              }
+            `}
+          >
+            Apply Data Type
+          </button>
+        )}
+      </div>
+    )}
+
+    <DataTable
+      tableData={tableData}
+      loading={loading}
+      error={error}
+      selectedColumn={selectedColumn}
+      setSelectedColumn={(col) => {
+        setSelectedColumn(col);
+        setDtypeApplied(false);
+      }}
+      setSelectedType={setSelectedType}
+      setSelectedOp={setSelectedOp}
+    />
+  </div>
+
+  <button
+    onClick={() => navigate(`/dashboard/feature-engineering/${fileId}`)}
+    className="
+      fixed bottom-6 right-6
+      px-5 py-3
+      rounded-lg
+      bg-orange-500
+      text-white
+      text-sm font-semibold
+      shadow-md
+      hover:bg-orange-600
+      transition
+    "
+  >
+    Add Feature Engineering →
+  </button>
+
+  {showPopup && (
+    <OperationPopup
+      selectedOp={selectedOp}
+      selectedType={selectedType}
+      subOps={currentSubOps}
+      onClose={() => setShowPopup(false)}
+      onApply={handleApplyOperation}
+    />
+  )}
+</div>
+
   );
 };
 

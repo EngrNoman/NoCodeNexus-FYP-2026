@@ -19,9 +19,8 @@ const Login = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-       
+
       const data = await res.json();
-      console.log(data);
       if (res.ok && data.token) {
         localStorage.setItem("token", data.token);
         navigate("/dashboard");
@@ -37,54 +36,52 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-lightBg px-4">
-      <div className="bg-lightBg rounded-2xl shadow-lg w-full max-w-md p-8 border border-borderLight">
+    <div className="min-h-screen flex items-center justify-center bg-white px-4">
+      <div className="bg-white rounded-2xl shadow-lg w-full max-w-md p-8 border border-gray-200">
+        
         {/* Title */}
-        <h1 className="text-3xl font-bold text-primary text-center mb-2 tracking-wide">
+        <h1 className="text-3xl font-bold text-black text-center mb-2 tracking-wide">
           Login
         </h1>
-        <p className="text-primaryHover text-center mb-8">
+        <p className="text-gray-600 text-center mb-8">
           Please enter your credentials to continue
         </p>
 
         {/* Form */}
         <form className="space-y-5" onSubmit={handleSubmit}>
+          
           {/* Email */}
-          <div>
-            <input
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              required
-              placeholder="Enter Your Email"
-              className="w-full px-4 py-2 rounded-lg border border-borderLight bg-lightBg placeholder-primaryHover text-primary  focus:ring-2  outline-none transition"
-            />
-          </div>
+          <input
+            type="email"
+            name="email"
+            value={form.email}
+            onChange={handleChange}
+            required
+            placeholder="Enter your email"
+            className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-white text-black placeholder-gray-400 focus:ring-2 focus:ring-orange-500 outline-none transition"
+          />
 
           {/* Password */}
-          <div>
-            <input
-              type="password"
-              name="password"
-              value={form.password}
-              onChange={handleChange}
-              required
-              placeholder="Enter Your Password"
-              className="w-full px-4 py-2 rounded-lg border border-borderLight bg-lightBg placeholder-primaryHover text-primary  focus:ring-2  outline-none transition"
-            />
-          </div>
+          <input
+            type="password"
+            name="password"
+            value={form.password}
+            onChange={handleChange}
+            required
+            placeholder="Enter your password"
+            className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-white text-black placeholder-gray-400 focus:ring-2 focus:ring-orange-500 outline-none transition"
+          />
 
           {/* Remember & Forgot */}
           <div className="flex items-center justify-between text-sm">
-            <label className="flex items-center gap-2 cursor-pointer text-primary">
+            <label className="flex items-center gap-2 cursor-pointer text-gray-700">
               <input
                 type="checkbox"
-                className="accent-accentBlue border border-borderLight bg-lightBg"
+                className="accent-orange-500"
               />
               Remember me
             </label>
-            <a href="#" className="text-accentBlue hover:underline font-medium">
+            <a href="#" className="text-orange-600 hover:underline font-medium">
               Forgot password?
             </a>
           </div>
@@ -93,10 +90,10 @@ const Login = () => {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full py-2 bg-primary rounded-lg font-medium shadow-sm transition ${
+            className={`w-full py-2 rounded-lg font-semibold shadow-sm transition ${
               loading
-                ? "bg-gray-300 cursor-not-allowed text-primaryHover"
-                : "bg-accentBlue text-lightBg hover:bg-primaryHover hover:shadow-md"
+                ? "bg-gray-300 cursor-not-allowed text-gray-600"
+                : "bg-orange-500 text-white hover:bg-orange-600 hover:shadow-md"
             }`}
           >
             {loading ? "Logging in..." : "Login"}
@@ -105,21 +102,22 @@ const Login = () => {
 
         {/* Divider */}
         <div className="flex items-center gap-4 my-8">
-          <hr className="flex-1 border-borderLight" />
-          <span className="text-primaryHover text-sm">OR</span>
-          <hr className="flex-1 border-borderLight" />
+          <hr className="flex-1 border-gray-200" />
+          <span className="text-gray-400 text-sm">OR</span>
+          <hr className="flex-1 border-gray-200" />
         </div>
 
         {/* Signup Redirect */}
-        <p className="text-center text-sm text-primary">
+        <p className="text-center text-sm text-gray-700">
           Don’t have an account?{" "}
           <Link
             to="/signup"
-            className="text-accentBlue font-semibold hover:underline"
+            className="text-orange-600 font-semibold hover:underline"
           >
             Sign up
           </Link>
         </p>
+
       </div>
     </div>
   );

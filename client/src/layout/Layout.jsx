@@ -32,7 +32,7 @@ const Layout = () => {
         <Header collapsed={collapsed} setCollapsed={setCollapsed} />
 
         {/* Outlet content */}
-        <div className="h-[calc(100vh-60px)] overflow-y-auto overflow-x-hidden p-1 bg-lightBg text-primary">
+        <div className="h-[calc(100vh-60px)] overflow-y-auto overflow-x-hidden p-1  bg-lightBg text-primary">
           <Outlet />
         </div>
       </div> 

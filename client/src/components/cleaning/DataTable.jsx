@@ -1,16 +1,23 @@
 import React, { useState } from "react";
 
-const DataTable = ({ tableData, loading, error, selectedColumn, setSelectedColumn,setSelectedType,  // <-- new
-  setSelectedOp  }) => {
+const DataTable = ({
+  tableData,
+  loading,
+  error,
+  selectedColumn,
+  setSelectedColumn,
+  setSelectedType, // reset on new selection
+  setSelectedOp,   // reset on new selection
+}) => {
   const [selectAll, setSelectAll] = useState(false);
-  const [hoverColumn, setHoverColumn] = useState(""); // Track hovered column
+  const [hoverColumn, setHoverColumn] = useState("");
 
   if (loading)
-    return <div className="text-primaryHover text-sm">Loading table...</div>;
+    return <div className="text-gray-500 text-sm">Loading table...</div>;
   if (error)
     return <div className="text-red-500 text-sm">Error: {error}</div>;
   if (!tableData || tableData.length === 0)
-    return <div className="text-primaryHover text-sm">No data available</div>;
+    return <div className="text-gray-500 text-sm">No data available</div>;
 
   const headers = Object.keys(tableData[0]);
 
@@ -19,9 +26,8 @@ const DataTable = ({ tableData, loading, error, selectedColumn, setSelectedColum
       setSelectedColumn("");
     } else {
       setSelectedColumn(column);
-      // Reset selected data type & operation when a new column is selected
-    setSelectedType("");  // <-- add this line
-    setSelectedOp("");    // <-- add this line
+      setSelectedType(""); // reset type
+      setSelectedOp("");   // reset operation
       setSelectAll(false);
     }
   };
@@ -32,16 +38,16 @@ const DataTable = ({ tableData, loading, error, selectedColumn, setSelectedColum
   };
 
   return (
-    <div className="overflow-auto border border-borderLight rounded-lg shadow-md bg-lightBg">
+    <div className="overflow-auto border border-gray-200 rounded-lg shadow-md bg-white">
       {/* Header */}
-      <div className="flex justify-between items-center p-3 border-b border-borderLight bg-lightBg">
-        <h2 className="text-sm font-semibold text-primary">Data Preview</h2>
+      <div className="flex justify-between items-center p-3 border-b border-gray-200 bg-white">
+        <h2 className="text-sm font-semibold text-gray-900">Data Preview</h2>
         <button
           onClick={handleSelectAll}
           className={`text-xs px-3 py-1 rounded-md border transition ${
             selectAll
-              ? "bg-accentBlue border-accentBlue text-primary"
-              : "border-borderLight text-primaryHover hover:border-accentBlue"
+              ? "bg-orange-500 border-orange-500 text-white"
+              : "border-gray-200 text-gray-700 hover:border-orange-500 hover:text-orange-600"
           }`}
         >
           {selectAll ? "Unselect All" : "Select Whole Table"}
@@ -49,8 +55,8 @@ const DataTable = ({ tableData, loading, error, selectedColumn, setSelectedColum
       </div>
 
       {/* Table */}
-      <table className="min-w-full text-sm text-left text-primaryHover">
-        <thead className="bg-lightBg border-b border-borderLight">
+      <table className="min-w-full text-sm text-left text-gray-700">
+        <thead className="bg-white border-b border-gray-200">
           <tr>
             {headers.map((col) => (
               <th
@@ -60,10 +66,10 @@ const DataTable = ({ tableData, loading, error, selectedColumn, setSelectedColum
                 onMouseLeave={() => setHoverColumn("")}
                 className={`px-4 py-2 font-semibold cursor-pointer transition ${
                   selectAll || selectedColumn === col
-                    ? "bg-accentBlue text-primary"
+                    ? "bg-orange-100 text-orange-600"
                     : hoverColumn === col
-                    ? "bg-accentBlue/10 text-primaryHover"
-                    : "hover:bg-accentBlue/10 text-primaryHover"
+                    ? "bg-orange-50 text-gray-900"
+                    : "hover:bg-orange-50 text-gray-900"
                 }`}
               >
                 {col}
@@ -75,8 +81,8 @@ const DataTable = ({ tableData, loading, error, selectedColumn, setSelectedColum
           {tableData.slice(0, 50).map((row, idx) => (
             <tr
               key={idx}
-              className={`border-b border-borderLight ${
-                idx % 2 === 0 ? "bg-lightBg" : "bg-[#f5f5f5]"
+              className={`border-b border-gray-200 ${
+                idx % 2 === 0 ? "bg-white" : "bg-gray-50"
               }`}
             >
               {headers.map((col) => (
@@ -84,10 +90,10 @@ const DataTable = ({ tableData, loading, error, selectedColumn, setSelectedColum
                   key={col}
                   className={`px-4 py-2 transition ${
                     selectAll || selectedColumn === col
-                      ? "bg-accentBlue/20 text-primary"
+                      ? "bg-orange-100 text-orange-600"
                       : hoverColumn === col
-                      ? "bg-accentBlue/10 text-primary"
-                      : "text-primary"
+                      ? "bg-orange-50 text-gray-900"
+                      : "text-gray-900"
                   }`}
                 >
                   {String(row[col])}

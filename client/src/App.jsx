@@ -1,5 +1,5 @@
 import React from "react";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
 import Layout from "./layout/Layout";
 
 // Website pages
@@ -15,15 +15,24 @@ import FeatureEngineering from "./pages/DashbaordPages/FeatureEngineering";
 import PCA from "./pages/DashbaordPages/PCA";
 import Download from "./pages/DashbaordPages/Download";
 
+// FileGuard Component
+import { FileGuard } from "./components/FileGuard";
+
 // Toastify
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import ContactUs from "./components/landingpage/Contactus";
+import FAQ from "./components/landingpage/FQA";
+import About from "./components/landingpage/About";
 
 const router = createBrowserRouter([
   // 🌐 Website routes
   { path: "/", element: <Home /> },
   { path: "/login", element: <Login /> },
   { path: "/signup", element: <SignUp /> },
+  { path: "/contactUs", element: <ContactUs /> },
+  { path: "/about", element: <About /> },
+  { path: "/fqa", element: <FAQ /> },
 
   // 🛠 Dashboard routes
   {
@@ -32,25 +41,65 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Dashboard /> },
 
-      // 📂 Data Upload
+      // 📂 Data Upload (no fileId required)
       { path: "upload", element: <Upload /> },
-      { path: "preview", element: <Preview /> },
-      { path: "preview/:fileId", element: <Preview /> },
-      { path: "summary", element: <Summary /> },
-      { path: "summary/:fileId", element: <Summary /> },
 
-      // 🧹 Data Cleaning
-      { path: "cleaning", element: <Cleaning /> },
-      { path: "cleaning/:fileId", element: <Cleaning /> },
+      // Pages that require fileId
+      {
+        path: "preview/:fileId",
+        element: (
+          <FileGuard>
+            <Preview />
+          </FileGuard>
+        ),
+      },
+      {
+        path: "summary/:fileId",
+        element: (
+          <FileGuard>
+            <Summary />
+          </FileGuard>
+        ),
+      },
+      {
+        path: "cleaning/:fileId",
+        element: (
+          <FileGuard>
+            <Cleaning />
+          </FileGuard>
+        ),
+      },
+      {
+        path: "feature-engineering/:fileId",
+        element: (
+          <FileGuard>
+            <FeatureEngineering />
+          </FileGuard>
+        ),
+      },
+      {
+        path: "pca/:fileId",
+        element: (
+          <FileGuard>
+            <PCA />
+          </FileGuard>
+        ),
+      },
+      {
+        path: "download/:fileId",
+        element: (
+          <FileGuard>
+            <Download />
+          </FileGuard>
+        ),
+      },
 
-      // 🔧 Feature Engineering
-      { path: "feature-engineering", element: <FeatureEngineering /> },
-      { path: "feature-engineering/:fileId", element: <FeatureEngineering /> },
-
-      // 📊 Data Analysis
-      { path: "pca", element: <PCA /> },
-      { path: "pca/:fileId", element: <PCA /> },
-      { path: "download/:fileId", element: <Download /> },
+      // Fallback routes without fileId - redirect to upload
+      { path: "preview", element: <Navigate to="/dashboard/upload" replace /> },
+      { path: "summary", element: <Navigate to="/dashboard/upload" replace /> },
+      { path: "cleaning", element: <Navigate to="/dashboard/upload" replace /> },
+      { path: "feature-engineering", element: <Navigate to="/dashboard/upload" replace /> },
+      { path: "pca", element: <Navigate to="/dashboard/upload" replace /> },
     ],
   },
 ]);

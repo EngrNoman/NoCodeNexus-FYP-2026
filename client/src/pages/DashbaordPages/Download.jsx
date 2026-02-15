@@ -105,82 +105,83 @@ const Download = () => {
   const columns = tableData.length > 0 ? Object.keys(tableData[0]) : [];
 
   return (
-    <div className="min-h-screen bg-lightBg p-6 text-primary">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">Download Cleaned Dataset</h1>
+   <div className="min-h-screen bg-white p-6 text-gray-900">
+  {/* Header */}
+  <div className="flex items-center justify-between mb-6">
+    <h1 className="text-2xl font-bold text-gray-900">Download Cleaned Dataset</h1>
 
-        <button
-          onClick={handleDownload}
-          className="
-            px-5 py-2
-            rounded-lg
-            bg-primary
-            text-lightBg
-            text-sm font-semibold
-            shadow-md
-            hover:bg-primaryHover
-            transition
-          "
-        >
-          Download Dataset ↓
-        </button>
-      </div>
+    <button
+      onClick={handleDownload}
+      className="
+        px-5 py-2
+        rounded-lg
+        bg-orange-600
+        text-white
+        text-sm font-semibold
+        shadow-md
+        hover:bg-orange-700
+        transition
+      "
+    >
+      Download Dataset ↓
+    </button>
+  </div>
 
-      {/* Table */}
-      <div className="bg-white border border-borderLight rounded-lg shadow-sm overflow-auto">
-        {loading && (
-          <p className="p-4 text-sm text-primaryHover">Loading preview...</p>
-        )}
+  {/* Table */}
+  <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-auto">
+    {loading && (
+      <p className="p-4 text-sm text-gray-500">Loading preview...</p>
+    )}
 
-        {error && (
-          <p className="p-4 text-sm text-red-500">{error}</p>
-        )}
+    {error && (
+      <p className="p-4 text-sm text-red-500">{error}</p>
+    )}
 
-        {!loading && !error && tableData.length === 0 && (
-          <p className="p-4 text-sm text-primaryHover">
-            No data available to preview.
-          </p>
-        )}
+    {!loading && !error && tableData.length === 0 && (
+      <p className="p-4 text-sm text-gray-500">
+        No data available to preview.
+      </p>
+    )}
 
-        {!loading && tableData.length > 0 && (
-          <table className="min-w-full border-collapse">
-            <thead className="bg-primary text-lightBg text-sm">
-              <tr>
-                {columns.map((col) => (
-                  <th
-                    key={col}
-                    className="px-4 py-2 text-left font-semibold border-b"
-                  >
-                    {col}
-                  </th>
-                ))}
-              </tr>
-            </thead>
+    {!loading && tableData.length > 0 && (
+      <table className="min-w-full border-collapse">
+        <thead className="bg-orange-600 text-white text-sm">
+          <tr>
+            {columns.map((col) => (
+              <th
+                key={col}
+                className="px-4 py-2 text-left font-semibold border-b border-orange-700"
+              >
+                {col}
+              </th>
+            ))}
+          </tr>
+        </thead>
 
-            <tbody>
-              {tableData.map((row, idx) => (
-                <tr
-                  key={idx}
-                  className="odd:bg-gray-50 hover:bg-primary/5 transition"
+        <tbody>
+          {tableData.map((row, idx) => (
+            <tr
+              key={idx}
+              className="odd:bg-gray-50 hover:bg-orange-50 transition"
+            >
+              {columns.map((col) => (
+                <td
+                  key={col}
+                  className="px-4 py-2 text-sm border-b border-gray-200"
                 >
-                  {columns.map((col) => (
-                    <td
-                      key={col}
-                      className="px-4 py-2 text-sm border-b"
-                    >
-                      {row[col] !== null && row[col] !== undefined
-                        ? String(row[col])
-                        : "-"}
-                    </td>
-                  ))}
-                </tr>
+                  {row[col] !== null && row[col] !== undefined
+                    ? String(row[col])
+                    : "-"}
+                </td>
               ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-    </div>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </div>
+</div>
+
   );
 };
 

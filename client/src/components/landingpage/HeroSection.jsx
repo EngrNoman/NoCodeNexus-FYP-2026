@@ -26,7 +26,7 @@ const HeroSection = () => {
   }, []);
 
   return (
-    <section className="relative bg-gradient-to-br from-orange-50/50 via-white to-blue-50/50 text-black py-20 md:py-28 px-4 overflow-hidden">
+    <section className="relative bg-gradient-to-br from-orange-50/50 via-white to-blue-50/50 text-black py-20 md:py-20 px-4 overflow-hidden">
       
       {/* Animated Background Pattern */}
       <div className="absolute inset-0 opacity-[0.03]">
@@ -54,7 +54,7 @@ const HeroSection = () => {
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
               </span>
               <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent font-semibold text-sm">
-                🚀 Next-Gen AI Platform
+                 Next-Gen AI Platform
               </span>
             </div>
 
@@ -69,10 +69,11 @@ const HeroSection = () => {
                   <path d="M2 10C50 2 100 2 150 10C200 2 250 2 298 10" stroke="url(#gradient)" strokeWidth="3" strokeLinecap="round" className="animate-draw"/>
                   <defs>
                     <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#f97316"/>
-                      <stop offset="50%" stopColor="#fb923c"/>
-                      <stop offset="100%" stopColor="#0ea5e9"/>
+                     <stop offset="0%" stopColor="#f97316"/>   
+                     <stop offset="50%" stopColor="#fb923c"/>  
+                     <stop offset="100%" stopColor="#fbbf24"/> 
                     </linearGradient>
+
                   </defs>
                 </svg>
               </span>
@@ -109,7 +110,7 @@ const HeroSection = () => {
             </div>
 
             {/* Stats Section */}
-            <div ref={statsRef} className="flex gap-8 justify-center lg:justify-start pt-6 flex-wrap">
+            {/* <div ref={statsRef} className="flex gap-8 justify-center lg:justify-start pt-6 flex-wrap">
               <div className="group">
                 <div className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent group-hover:scale-110 transition-transform duration-300">100+</div>
                 <div className="text-sm text-gray-600 font-medium">Models Built</div>
@@ -124,57 +125,57 @@ const HeroSection = () => {
                 <div className="text-4xl font-bold bg-gradient-to-r from-secondary to-primary bg-clip-text text-transparent group-hover:scale-110 transition-transform duration-300">99%</div>
                 <div className="text-sm text-gray-600 font-medium">Accuracy Rate</div>
               </div>
-            </div>
+            </div> */}
           </div>
 
           {/* Right Column - Image */}
-          <div className="lg:w-1/2 flex justify-center animate-fadeInRight">
-            <div className="relative">
-              
-              {/* Animated Gradient Glow */}
-              <div className="absolute -inset-6 bg-gradient-to-r from-primary/30 via-accent/30 to-secondary/30 rounded-3xl blur-3xl opacity-60 animate-pulse-slow"></div>
-              
-              {/* Image Container */}
-              <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white/50 backdrop-blur-sm">
-                <img
-                  src={HeroImg}
-                  alt="Hero"
-                  className="w-full max-w-2xl h-[420px] lg:h-[550px] object-cover hover:scale-105 transition-transform duration-700"
-                />
-                
-                {/* Overlay Gradient */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent"></div>
-                
-                {/* Animated Corner Accent */}
-                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/20 to-transparent"></div>
-                <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-secondary/20 to-transparent"></div>
-              </div>
+         <div className="lg:w-1/2 flex justify-center animate-fadeInRight">
+  <div className="relative">
+    
+    {/* Removed Animated Gradient Glow and Shadow */}
 
-              {/* Floating Badge with Animation */}
-              <div className="absolute -bottom-6 -left-6 bg-white rounded-2xl shadow-2xl p-4 border border-orange-100 animate-float-badge hover:scale-105 transition-transform duration-300">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-green-100 to-emerald-100 flex items-center justify-center animate-pulse-slow">
-                    <svg className="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                  <div>
-                    <div className="font-bold text-gray-900">100% No-Code</div>
-                    <div className="text-sm text-gray-600">Easy to use</div>
-                  </div>
-                </div>
-              </div>
+    {/* Image Container */}
+    <div className="relative rounded-2xl overflow-hidden border-4 border-white/50 backdrop-blur-sm">
+      <img
+        src={HeroImg}
+        alt="Hero"
+        className="w-full max-w-2xl h-[420px] lg:h-[550px] object-cover hover:scale-105 transition-transform duration-700"
+      />
+      
+      {/* Overlay Gradient */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent"></div>
+      
+      {/* Animated Corner Accent (Optional: kept, no shadow) */}
+      <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/20 to-transparent"></div>
+      <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-secondary/20 to-transparent"></div>
+    </div>
 
-              {/* Floating Stats Badge */}
-              <div className="absolute -top-6 -right-6 bg-gradient-to-br from-primary to-accent text-white rounded-2xl shadow-2xl p-4 animate-float-badge-delayed hover:scale-105 transition-transform duration-300">
-                <div className="text-center">
-                  <div className="text-2xl font-bold">4.9★</div>
-                  <div className="text-xs opacity-90">User Rating</div>
-                </div>
-              </div>
+    {/* Floating Badge without Shadow */}
+    <div className="absolute -bottom-6 -left-6 bg-white rounded-2xl p-4 border border-orange-100 animate-float-badge hover:scale-105 transition-transform duration-300">
+      <div className="flex items-center gap-3">
+        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-green-100 to-emerald-100 flex items-center justify-center animate-pulse-slow">
+          <svg className="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+          </svg>
+        </div>
+        <div>
+          <div className="font-bold text-gray-900">100% No-Code</div>
+          <div className="text-sm text-gray-600">Easy to use</div>
+        </div>
+      </div>
+    </div>
 
-            </div>
-          </div>
+    {/* Floating Stats Badge without Shadow */}
+    <div className="absolute -top-6 -right-6 bg-gradient-to-br from-primary to-accent text-white rounded-2xl p-4 animate-float-badge-delayed hover:scale-105 transition-transform duration-300">
+      <div className="text-center">
+        <div className="text-2xl font-bold">4.9★</div>
+        <div className="text-xs opacity-90">User Rating</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
         </div>
       </div>
 

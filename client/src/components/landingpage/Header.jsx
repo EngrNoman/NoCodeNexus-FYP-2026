@@ -23,19 +23,35 @@ const Header = () => {
         <nav className="hidden md:flex items-center gap-1 bg-gray-50/50 rounded-full p-1.5 border border-borderLight">
           <button
             onClick={() => {
-              document.getElementById("aboutus")?.scrollIntoView({ behavior: "smooth" });
+              navigate("/");
             }}
             className="px-5 py-2 rounded-full text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-primary hover:text-white hover:shadow-sm"
           >
-            About Us
+            Home
           </button>
           <button
             onClick={() => {
-              document.getElementById("contactus")?.scrollIntoView({ behavior: "smooth" });
+              navigate("/about");
             }}
             className="px-5 py-2 rounded-full text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-primary hover:text-white hover:shadow-sm"
           >
-            Contact Us
+            About
+          </button>
+          <button
+            onClick={() => {
+              navigate("/fqa");
+            }}
+            className="px-5 py-2 rounded-full text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-primary hover:text-white hover:shadow-sm"
+          >
+            FQA
+          </button>
+          <button
+            onClick={() => {
+              navigate("/contactUs");
+            }}
+            className="px-5 py-2 rounded-full text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-primary hover:text-white hover:shadow-sm"
+          >
+            Contact
           </button>
         </nav>
 

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import AOS from 'aos';
 import 'aos/dist/aos.css';
-
+import Header from "./Header";
 const ContactUs = () => {
   const [formData, setFormData] = useState({
     name: "",
@@ -31,11 +31,13 @@ const ContactUs = () => {
   };
 
   return (
-    <section
-      id="contactus"
-      className="relative min-h-screen bg-gradient-to-br from-orange-50/50 via-white to-blue-50/50 py-24 px-4 overflow-hidden"
-    >
-      {/* Animated Background Elements */}
+    <div className="font-sans">
+      <Header />
+      <section
+        id="contactus"
+        className="relative min-h-screen bg-gradient-to-br from-orange-50/50 via-white to-blue-50/50 py-20 px-4 overflow-hidden"
+      >
+        {/* Animated Background Elements */}
       <div className="absolute top-20 left-10 w-96 h-96 bg-primary/5 rounded-full blur-3xl animate-pulse-slow"></div>
       <div className="absolute bottom-20 right-10 w-96 h-96 bg-secondary/5 rounded-full blur-3xl animate-pulse-slow" style={{animationDelay: '1s'}}></div>
 
@@ -96,7 +98,7 @@ const ContactUs = () => {
 
               {/* Response Time Card */}
               <div className="group flex items-start gap-4 p-5 bg-white/80 backdrop-blur-sm border border-blue-100 rounded-2xl hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-secondary to-blue-500 flex items-center justify-center text-white group-hover:scale-110 transition-transform duration-300">
+                <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white group-hover:scale-110 transition-transform duration-300">
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -125,10 +127,10 @@ const ContactUs = () => {
 
           {/* Right Side - Form */}
           <div data-aos="fade-left" data-aos-delay="200">
-            <div className="relative bg-white/90 backdrop-blur-xl border border-gray-200 shadow-2xl rounded-3xl p-8 md:p-10">
+            <div className="relative bg-white/80backdrop-blur-xl border border-gray-200 shadow-2xl rounded-3xl p-8 md:p-10">
               
               {/* Gradient Border Effect */}
-              <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-accent/20 to-secondary/20 rounded-3xl blur-xl -z-10"></div>
+              <div className="absolute inset-0 bg-white/45 rounded-3xl blur-xl -z-10"></div>
 
               <form onSubmit={handleSubmit} className="space-y-6">
                 
@@ -146,7 +148,7 @@ const ContactUs = () => {
                       onChange={handleChange}
                       onFocus={() => setFocusedField('name')}
                       onBlur={() => setFocusedField(null)}
-                      placeholder="John Doe"
+                      placeholder="User Name"
                       className={`w-full px-4 py-3.5 pl-12 rounded-xl border-2 ${
                         focusedField === 'name' 
                           ? 'border-primary shadow-lg shadow-primary/20' 
@@ -175,7 +177,7 @@ const ContactUs = () => {
                       onChange={handleChange}
                       onFocus={() => setFocusedField('email')}
                       onBlur={() => setFocusedField(null)}
-                      placeholder="john@example.com"
+                      placeholder="user@example.com"
                       className={`w-full px-4 py-3.5 pl-12 rounded-xl border-2 ${
                         focusedField === 'email' 
                           ? 'border-primary shadow-lg shadow-primary/20' 
@@ -241,6 +243,7 @@ const ContactUs = () => {
         }
       `}</style>
     </section>
+    </div>
   );
 };
 

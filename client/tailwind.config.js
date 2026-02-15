@@ -13,8 +13,9 @@ export default {
         primaryLight: '#ffedd5',      // Light Orange
         
         // Secondary colors (complementary warm tones)
-        secondary: '#dc2626',         // Red (warm complement)
-        secondaryHover: '#b91c1c',    // Deeper Red
+       secondary: '#f97316',         // Orange 500 (clean & modern)
+secondaryHover: '#ea580c',    // Orange 600 (deeper hover)
+
         
         // Backgrounds
         lightBg: '#fffbf5',           // Warm white

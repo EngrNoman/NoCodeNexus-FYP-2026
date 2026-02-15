@@ -89,40 +89,41 @@ const FeaturesSection = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {features.map((feature, idx) => (
             <div
-              key={idx}
-              data-aos="fade-up"
-              data-aos-delay={idx * 100}
-              className="group relative bg-white rounded-2xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 border border-gray-100"
-            >
-              {/* Gradient Border on Hover */}
-              <div className={`absolute inset-0 bg-gradient-to-br ${feature.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl blur-xl -z-10`}></div>
+  key={idx}
+  data-aos="fade-up"
+  data-aos-delay={idx * 100}
+  className="group relative bg-white rounded-2xl p-8 border border-gray-100 overflow-hidden transition-all duration-500 hover:-translate-y-2"
+>
+  {/* Gradient Overlay on Hover */}
+  <div className={`absolute inset-0 bg-gradient-to-br ${feature.gradient} opacity-0 group-hover:opacity-30 transition-opacity duration-500 rounded-2xl`}></div>
 
-              {/* Icon Container */}
-              <div className={`inline-flex items-center justify-center w-16 h-16 rounded-xl bg-gradient-to-br ${feature.gradient} text-white mb-6 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg`}>
-                {feature.icon}
-              </div>
+  {/* Icon Container */}
+  <div className={`relative z-10 inline-flex items-center justify-center w-16 h-16 rounded-xl bg-gradient-to-br ${feature.gradient} text-white mb-6 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300`}>
+    {feature.icon}
+  </div>
 
-              {/* Title */}
-              <h3 className="text-2xl font-bold text-gray-900 mb-4 group-hover:text-primary transition-colors duration-300">
-                {feature.title}
-              </h3>
+  {/* Title */}
+  <h3 className="relative z-10 text-2xl font-bold text-gray-900 mb-4 group-hover:text-primary transition-colors duration-300">
+    {feature.title}
+  </h3>
 
-              {/* Description */}
-              <p className="text-gray-600 leading-relaxed">
-                {feature.description}
-              </p>
+  {/* Description */}
+  <p className="relative z-10 text-gray-600 leading-relaxed">
+    {feature.description}
+  </p>
 
-              {/* Learn More Link */}
-              <div className="mt-6 flex items-center gap-2 text-primary font-semibold opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <span>Learn more</span>
-                <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </div>
+  {/* Learn More Link */}
+  {/* <div className="relative z-10 mt-6 flex items-center gap-2 text-primary font-semibold opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+    <span>Learn more</span>
+    <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+    </svg>
+  </div> */}
 
-              {/* Bottom Accent */}
-              <div className={`absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r ${feature.gradient} transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left rounded-b-2xl`}></div>
-            </div>
+  {/* Bottom Accent */}
+  <div className={`absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r ${feature.gradient} transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left rounded-b-2xl`}></div>
+</div>
+
           ))}
         </div>
 
