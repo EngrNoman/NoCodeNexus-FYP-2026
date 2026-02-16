@@ -13,6 +13,7 @@ const Cleaning = () => {
   const [selectedType, setSelectedType] = useState("");
   const [selectedOp, setSelectedOp] = useState("");
   const [selectedColumn, setSelectedColumn] = useState("");
+  const [selectAll, setSelectAll] = useState(false); // NEW
   const [tableData, setTableData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -153,15 +154,12 @@ const Cleaning = () => {
 
       console.log("Update Response:", res.data);
 
-      // Handle nested response structure
       const responseData = res.data?.data || res.data;
       const status = responseData?.data?.status || responseData?.status;
       const successColumns = responseData?.data?.success_columns || responseData?.success_columns || [];
       const failedColumns = responseData?.data?.failed_columns || responseData?.failed_columns || [];
 
-      // Show detailed feedback based on the response
       if (status === "partial_failure" || failedColumns.length > 0) {
-        // Show failures
         failedColumns.forEach(failObj => {
           const columnName = Object.keys(failObj)[0];
           const errorMsg = failObj[columnName];
@@ -174,7 +172,6 @@ const Cleaning = () => {
           });
         });
 
-        // Show successes if any
         if (successColumns.length > 0) {
           successColumns.forEach(successObj => {
             toast.success(`${successObj.column} → ${successObj.applied_type}`, {
@@ -187,7 +184,6 @@ const Cleaning = () => {
           });
         }
       } else if (status === "updated" || successColumns.length > 0) {
-        // All successful
         const message = responseData?.message || "Datatype updated successfully";
         toast.success(message, {
           style: {
@@ -197,7 +193,6 @@ const Cleaning = () => {
         });
         setDtypeApplied(true);
       } else {
-        // Fallback success message
         toast.success("Datatype updated successfully!", {
           style: {
             background: "#22c55e",
@@ -230,8 +225,94 @@ const Cleaning = () => {
 
   const handleOperationClick = (op) => {
     setSelectedOp(op);
-    setShowPopup(true);
+    
+    // NEW: Check if this is a whole table operation
+    const wholeTableOps = [
+      "drop_duplicates",
+      "remove_constant_columns",
+      "strip_text",
+      "rename_columns",
+      "data_type_conversion"
+    ];
+    
+    if (selectAll && wholeTableOps.includes(op)) {
+      // Directly handle whole table operations
+      handleWholeTableOperation(op);
+    } else {
+      // Show popup for column-based operations
+      setShowPopup(true);
+    }
+    
     setDtypeApplied(false);
+  };
+
+  // NEW: Handle whole table operations
+  const handleWholeTableOperation = async (operation) => {
+    if (!fileId) {
+      toast.error("Missing file ID.");
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("token");
+      
+      const body = {
+        file_id: fileId,
+        operation: operation
+      };
+
+      console.log("Sending whole table operation →", body);
+
+      const res = await axios.post(
+        "http://localhost:5000/api/data-cleaning/whole-table", // Update with your actual endpoint
+        body,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          withCredentials: true,
+        }
+      );
+
+      console.log("✔ Whole Table Operation Response:", res.data);
+
+      // Check if response has success: false
+      if (res.data.success === false) {
+        const errorMessage = res.data?.message || "Operation failed";
+        toast.error(errorMessage, {
+          style: {
+            background: "#ef4444",
+            color: "#ffffff",
+          },
+          autoClose: 5000,
+        });
+        await fetchPreviewData();
+        return;
+      }
+
+      // Success
+      const message = res.data?.message || `${operation.replace(/_/g, " ")} applied successfully!`;
+      toast.success(message, {
+        style: {
+          background: "#22c55e",
+          color: "#ffffff",
+        },
+      });
+
+      await fetchPreviewData();
+
+    } catch (err) {
+      console.error("❌ Error applying whole table operation:", err);
+      const errorMessage = err?.response?.data?.message || "Failed to apply operation.";
+      
+      toast.error(errorMessage, {
+        style: {
+          background: "#ef4444",
+          color: "#ffffff",
+        },
+      });
+    }
   };
 
   const handleApplyOperation = async (payload) => {
@@ -243,11 +324,9 @@ const Cleaning = () => {
     let endpoint = "";
     let url = "";
     
-    // Special handling for date_formatting operation - it uses a different endpoint
     if (payload.operation === "date_formatting") {
       url = "http://localhost:5000/api/data-cleaning/update-date-format";
     } else {
-      // Regular operations use type-based endpoints
       if (selectedType === "date") endpoint = "date";
       if (selectedType === "int") endpoint = "int";
       if (selectedType === "float") endpoint = "float";
@@ -279,15 +358,12 @@ const Cleaning = () => {
       }
     }
 
-    // For date formatting, the sub_operation itself is the format
     if (payload.operation === "date_formatting") {
       params.date_format = payload.sub_operation;
     }
 
-    // Build request body based on operation type
     let body;
     if (payload.operation === "date_formatting") {
-      // Date formatting uses different body structure - expects column_types array
       body = {
         file_id: fileId,
         column_types: [
@@ -298,7 +374,6 @@ const Cleaning = () => {
         ]
       };
     } else {
-      // Regular operations
       body = {
         file_id: fileId,
         column_name: selectedColumn,
@@ -323,7 +398,6 @@ const Cleaning = () => {
 
       console.log("✔ Applied Operation Response:", res.data);
 
-      // Check if response has success: false
       if (res.data.success === false) {
         const errorMessage = res.data?.message || "Operation failed";
         toast.error(errorMessage, {
@@ -337,18 +411,14 @@ const Cleaning = () => {
         return;
       }
 
-      // Handle nested response structure
       const responseData = res.data?.data || res.data;
       const status = responseData?.data?.status || responseData?.status;
       const successColumns = responseData?.data?.success_columns || responseData?.success_columns || [];
       const failedColumns = responseData?.data?.failed_columns || responseData?.failed_columns || [];
       
-      // Get the important inner message if it exists
       const innerMessage = responseData?.message;
 
-      // Show detailed feedback based on the response
       if (status === "partial_failure" || failedColumns.length > 0) {
-        // Show failures with red toast
         failedColumns.forEach(failObj => {
           const columnName = Object.keys(failObj)[0];
           const errorMsg = failObj[columnName];
@@ -361,7 +431,6 @@ const Cleaning = () => {
           });
         });
 
-        // Show successes if any with green toast
         if (successColumns.length > 0) {
           successColumns.forEach(successObj => {
             const successMsg = successObj.applied_format 
@@ -377,7 +446,6 @@ const Cleaning = () => {
           });
         }
       } else if (status === "updated" || successColumns.length > 0) {
-        // All successful - show green toast with inner message
         const message = innerMessage || res?.data?.message || "Operation applied successfully!";
         toast.success(message, {
           style: {
@@ -386,7 +454,6 @@ const Cleaning = () => {
           },
         });
       } else {
-        // Fallback success message with green toast
         const message = innerMessage || res?.data?.message || "Operation applied successfully!";
         toast.success(message, {
           style: {
@@ -401,7 +468,6 @@ const Cleaning = () => {
     } catch (err) {
       console.error("❌ Error applying operation:", err);
 
-      // Handle error response with nested structure
       const errorData = err?.response?.data?.data;
       const errorMessage = errorData?.message || err?.response?.data?.message || "Failed to apply operation.";
       
@@ -435,139 +501,145 @@ const Cleaning = () => {
 
   return (
     <div className="flex h-screen bg-white text-gray-900">
-  <DataTypeSidebar
-    selectedType={selectedType}
-    selectedOp={selectedOp}
-    setSelectedOp={handleOperationClick}
-  />
+      <DataTypeSidebar
+        selectedType={selectedType}
+        selectedOp={selectedOp}
+        setSelectedOp={handleOperationClick}
+        selectAll={selectAll} // NEW
+      />
 
-  <div className="flex-1 p-6 overflow-auto relative">
-    <div className="flex items-center justify-between mb-6">
-      <h1 className="text-2xl font-bold text-gray-900">Data Cleaning</h1>
+      <div className="flex-1 p-6 overflow-auto relative">
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold text-gray-900">Data Cleaning</h1>
 
-      <div className="relative">
-        <button
-          onClick={() => setShowDropdown(!showDropdown)}
-          className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 transition px-4 py-2 rounded-lg text-sm font-semibold text-white"
-        >
-          {selectedType
-            ? `Type: ${labelForType(selectedType)}`
-            : "Select Data Type"}
-          <ChevronDown size={16} className="text-white" />
-        </button>
-
-        {showDropdown && (
-          <div className="absolute right-0 mt-2 w-44 bg-white border border-gray-200 rounded-lg shadow-lg z-20">
-            {dataTypes.map((type) => (
+          {/* Hide dropdown when selectAll is true */}
+          {!selectAll && (
+            <div className="relative">
               <button
-                key={type}
-                onClick={() => handleSelectType(type)}
-                className={`w-full text-left px-4 py-2 text-sm capitalize transition 
-                  ${selectedType === type
-                    ? "bg-orange-500 text-white"
-                    : "text-gray-700 hover:bg-orange-50"}`}
+                onClick={() => setShowDropdown(!showDropdown)}
+                className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 transition px-4 py-2 rounded-lg text-sm font-semibold text-white"
               >
-                {labelForType(type)}
+                {selectedType
+                  ? `Type: ${labelForType(selectedType)}`
+                  : "Select Data Type"}
+                <ChevronDown size={16} className="text-white" />
               </button>
-            ))}
+
+              {showDropdown && (
+                <div className="absolute right-0 mt-2 w-44 bg-white border border-gray-200 rounded-lg shadow-lg z-20">
+                  {dataTypes.map((type) => (
+                    <button
+                      key={type}
+                      onClick={() => handleSelectType(type)}
+                      className={`w-full text-left px-4 py-2 text-sm capitalize transition 
+                        ${selectedType === type
+                          ? "bg-orange-500 text-white"
+                          : "text-gray-700 hover:bg-orange-50"}`}
+                    >
+                      {labelForType(type)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Hide selection info panel when selectAll is true */}
+        {!selectAll && (selectedType || selectedColumn || selectedOp) && (
+          <div
+            className={`p-4 border rounded-md mb-5 shadow-sm
+              ${dtypeApplied
+                ? "opacity-50 cursor-not-allowed bg-gray-100 border-gray-300"
+                : "bg-white border-gray-200"
+              }`}
+          >
+            {selectedColumn && (
+              <p className="text-sm text-gray-600">
+                Selected Column:{" "}
+                <span className="font-medium text-gray-900">{selectedColumn}</span>
+              </p>
+            )}
+
+            {selectedType && (
+              <p className="text-sm text-gray-600">
+                Data Type:{" "}
+                <span className="font-medium text-gray-900">
+                  {labelForType(selectedType)}
+                </span>
+              </p>
+            )}
+
+            {selectedOp && (
+              <p className="text-sm text-gray-600">
+                Operation:{" "}
+                <span className="font-medium text-gray-900">
+                  {selectedOp.replace(/_/g, " ")}
+                </span>
+              </p>
+            )}
+
+            {selectedType && (
+              <button
+                onClick={handleUpdateDtype}
+                disabled={dtypeApplied}
+                className={`mt-3 px-4 py-2 border rounded-md text-sm font-semibold transition
+                  ${
+                    dtypeApplied
+                      ? "bg-gray-200 text-gray-400 border-gray-300 cursor-not-allowed"
+                      : "border-gray-200 bg-transparent text-gray-900 hover:bg-orange-50 hover:text-orange-600"
+                  }
+                `}
+              >
+                Apply Data Type
+              </button>
+            )}
           </div>
         )}
-      </div>
-    </div>
 
-    {(selectedType || selectedColumn || selectedOp) && (
-      <div
-        className={`p-4 border rounded-md mb-5 shadow-sm
-          ${dtypeApplied
-            ? "opacity-50 cursor-not-allowed bg-gray-100 border-gray-300"
-            : "bg-white border-gray-200"
-          }`}
+        <DataTable
+          tableData={tableData}
+          loading={loading}
+          error={error}
+          selectedColumn={selectedColumn}
+          setSelectedColumn={(col) => {
+            setSelectedColumn(col);
+            setDtypeApplied(false);
+          }}
+          setSelectedType={setSelectedType}
+          setSelectedOp={setSelectedOp}
+          selectAll={selectAll} // NEW
+          setSelectAll={setSelectAll} // NEW
+        />
+      </div>
+
+      <button
+        onClick={() => navigate(`/dashboard/feature-engineering/${fileId}`)}
+        className="
+          fixed bottom-6 right-6
+          px-5 py-3
+          rounded-lg
+          bg-orange-500
+          text-white
+          text-sm font-semibold
+          shadow-md
+          hover:bg-orange-600
+          transition
+        "
       >
-        {selectedColumn && (
-          <p className="text-sm text-gray-600">
-            Selected Column:{" "}
-            <span className="font-medium text-gray-900">{selectedColumn}</span>
-          </p>
-        )}
+        Add Feature Engineering →
+      </button>
 
-        {selectedType && (
-          <p className="text-sm text-gray-600">
-            Data Type:{" "}
-            <span className="font-medium text-gray-900">
-              {labelForType(selectedType)}
-            </span>
-          </p>
-        )}
-
-        {selectedOp && (
-          <p className="text-sm text-gray-600">
-            Operation:{" "}
-            <span className="font-medium text-gray-900">
-              {selectedOp.replace(/_/g, " ")}
-            </span>
-          </p>
-        )}
-
-        {selectedType && (
-          <button
-            onClick={handleUpdateDtype}
-            disabled={dtypeApplied}
-            className={`mt-3 px-4 py-2 border rounded-md text-sm font-semibold transition
-              ${
-                dtypeApplied
-                  ? "bg-gray-200 text-gray-400 border-gray-300 cursor-not-allowed"
-                  : "border-gray-200 bg-transparent text-gray-900 hover:bg-orange-50 hover:text-orange-600"
-              }
-            `}
-          >
-            Apply Data Type
-          </button>
-        )}
-      </div>
-    )}
-
-    <DataTable
-      tableData={tableData}
-      loading={loading}
-      error={error}
-      selectedColumn={selectedColumn}
-      setSelectedColumn={(col) => {
-        setSelectedColumn(col);
-        setDtypeApplied(false);
-      }}
-      setSelectedType={setSelectedType}
-      setSelectedOp={setSelectedOp}
-    />
-  </div>
-
-  <button
-    onClick={() => navigate(`/dashboard/feature-engineering/${fileId}`)}
-    className="
-      fixed bottom-6 right-6
-      px-5 py-3
-      rounded-lg
-      bg-orange-500
-      text-white
-      text-sm font-semibold
-      shadow-md
-      hover:bg-orange-600
-      transition
-    "
-  >
-    Add Feature Engineering →
-  </button>
-
-  {showPopup && (
-    <OperationPopup
-      selectedOp={selectedOp}
-      selectedType={selectedType}
-      subOps={currentSubOps}
-      onClose={() => setShowPopup(false)}
-      onApply={handleApplyOperation}
-    />
-  )}
-</div>
-
+      {showPopup && (
+        <OperationPopup
+          selectedOp={selectedOp}
+          selectedType={selectedType}
+          subOps={currentSubOps}
+          onClose={() => setShowPopup(false)}
+          onApply={handleApplyOperation}
+        />
+      )}
+    </div>
   );
 };
 

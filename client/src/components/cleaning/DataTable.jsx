@@ -6,10 +6,11 @@ const DataTable = ({
   error,
   selectedColumn,
   setSelectedColumn,
-  setSelectedType, // reset on new selection
-  setSelectedOp,   // reset on new selection
+  setSelectedType,
+  setSelectedOp,
+  selectAll,      // Add this prop
+  setSelectAll,   // Add this prop
 }) => {
-  const [selectAll, setSelectAll] = useState(false);
   const [hoverColumn, setHoverColumn] = useState("");
 
   if (loading)
@@ -26,15 +27,20 @@ const DataTable = ({
       setSelectedColumn("");
     } else {
       setSelectedColumn(column);
-      setSelectedType(""); // reset type
-      setSelectedOp("");   // reset operation
-      setSelectAll(false);
+      setSelectedType("");
+      setSelectedOp("");
+      setSelectAll(false); // Deselect whole table when clicking a column
     }
   };
 
   const handleSelectAll = () => {
-    setSelectAll(!selectAll);
-    setSelectedColumn("");
+    const newSelectAll = !selectAll;
+    setSelectAll(newSelectAll);
+    if (newSelectAll) {
+      setSelectedColumn("");
+      setSelectedType("");
+      setSelectedOp("");
+    }
   };
 
   return (
