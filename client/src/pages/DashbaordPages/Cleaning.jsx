@@ -13,7 +13,7 @@ const Cleaning = () => {
   const [selectedType, setSelectedType] = useState("");
   const [selectedOp, setSelectedOp] = useState("");
   const [selectedColumn, setSelectedColumn] = useState("");
-  const [selectAll, setSelectAll] = useState(false); // NEW
+  const [selectAll, setSelectAll] = useState(false);
   const [tableData, setTableData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -226,7 +226,7 @@ const Cleaning = () => {
   const handleOperationClick = (op) => {
     setSelectedOp(op);
     
-    // NEW: Check if this is a whole table operation
+    // Check if this is a whole table operation
     const wholeTableOps = [
       "drop_duplicates",
       "remove_constant_columns",
@@ -246,7 +246,7 @@ const Cleaning = () => {
     setDtypeApplied(false);
   };
 
-  // NEW: Handle whole table operations
+  // Handle whole table operations
   const handleWholeTableOperation = async (operation) => {
     if (!fileId) {
       toast.error("Missing file ID.");
@@ -264,7 +264,7 @@ const Cleaning = () => {
       console.log("Sending whole table operation →", body);
 
       const res = await axios.post(
-        "http://localhost:5000/api/data-cleaning/whole-table", // Update with your actual endpoint
+        "http://localhost:5000/api/data-cleaning/complete-data-clean",
         body,
         {
           headers: {
@@ -291,8 +291,10 @@ const Cleaning = () => {
         return;
       }
 
-      // Success
-      const message = res.data?.message || `${operation.replace(/_/g, " ")} applied successfully!`;
+      // Handle nested response structure
+      const responseData = res.data?.data || res.data;
+      const message = responseData?.message || res.data?.message || `${operation.replace(/_/g, " ")} applied successfully!`;
+      
       toast.success(message, {
         style: {
           background: "#22c55e",
@@ -304,7 +306,7 @@ const Cleaning = () => {
 
     } catch (err) {
       console.error("❌ Error applying whole table operation:", err);
-      const errorMessage = err?.response?.data?.message || "Failed to apply operation.";
+      const errorMessage = err?.response?.data?.message || err?.response?.data?.data?.message || "Failed to apply operation.";
       
       toast.error(errorMessage, {
         style: {
@@ -505,7 +507,7 @@ const Cleaning = () => {
         selectedType={selectedType}
         selectedOp={selectedOp}
         setSelectedOp={handleOperationClick}
-        selectAll={selectAll} // NEW
+        selectAll={selectAll}
       />
 
       <div className="flex-1 p-6 overflow-auto relative">
@@ -608,8 +610,8 @@ const Cleaning = () => {
           }}
           setSelectedType={setSelectedType}
           setSelectedOp={setSelectedOp}
-          selectAll={selectAll} // NEW
-          setSelectAll={setSelectAll} // NEW
+          selectAll={selectAll}
+          setSelectAll={setSelectAll}
         />
       </div>
 
