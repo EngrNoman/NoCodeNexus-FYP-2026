@@ -3,14 +3,11 @@ import React from 'react';
 const Footer = () => {
   const quickLinks = [
     { name: 'About Us', href: '/about' },
-    { name: 'Features', href: '#' },
     { name: 'FAQ', href: '/faq' },
     { name: 'Contact Us', href: '/contactUs' },
   ];
 
   const infoLinks = [
-    { name: 'Disclaimer', href: '#' },
-    { name: 'Troubleshooting', href: '#' },
     { name: 'Privacy Policy', href: '#' },
     { name: 'Data Protection', href: '#' },
     { name: 'Terms of Service', href: '#' },
