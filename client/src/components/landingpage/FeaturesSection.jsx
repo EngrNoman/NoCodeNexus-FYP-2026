@@ -130,12 +130,14 @@ const FeaturesSection = () => {
         {/* Bottom CTA */}
         <div className="mt-20 text-center" data-aos="fade-up" data-aos-delay="400">
           <p className="text-gray-600 mb-6">Ready to transform your data into insights?</p>
-          <button className="group px-8 py-4 bg-gradient-to-r from-primary to-accent text-white rounded-xl font-semibold shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 inline-flex items-center gap-2">
+          {/* <button 
+          onClick={() => navigate('/signup')}
+          className="group px-8 py-4 bg-gradient-to-r from-primary to-accent text-white rounded-xl font-semibold shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 inline-flex items-center gap-2">
             <span>Get Started for Free</span>
             <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
-          </button>
+          </button> */}
         </div>
 
       </div>

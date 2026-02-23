@@ -23,7 +23,7 @@ export const SideBar = forwardRef(({ collapsed }, ref) => {
       <div className="flex items-center gap-x-2 px-4 py-6">
         <img src={logolight} alt="logo" className="w-10 h-10 rounded-full" />
         {!collapsed && (
-          <p className="text-lg font-bold tracking-wide text-orange-500">Prepixus</p>
+          <p className="text-lg font-bold tracking-wide text-orange-500">NoCodeNexus</p>
         )}
       </div>
 

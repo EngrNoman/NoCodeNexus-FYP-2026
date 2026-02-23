@@ -65,7 +65,7 @@ const useCleaningApi = ({
   setError,
   setDtypeApplied,
 }) => {
-
+  // ── Preview Data ───
   const fetchPreviewData = async () => {
     if (!fileId) return;
     try {
@@ -92,7 +92,7 @@ const useCleaningApi = ({
     }
   };
 
-  // ── Update Dtype ────────────────────────────────────────────────
+  // ── Update Dtype ───
   const handleUpdateDtype = async () => {
     if (!fileId || !selectedType) return;
     try {
@@ -137,7 +137,7 @@ const useCleaningApi = ({
     }
   };
 
-  // ── Whole Table Operation ────────────────────────────────────────
+  // ── Whole Table Operation ───
   const handleWholeTableOperation = async (operation) => {
     if (!fileId) { toastError("Missing file ID."); return; }
     try {
@@ -171,7 +171,7 @@ const useCleaningApi = ({
     }
   };
 
-  // ── Apply Column Operation ───────────────────────────────────────
+  // ── Apply Column Operation ───
   const handleApplyOperation = async (payload, { onDone } = {}) => {
     if (!fileId) { toastError("Missing file ID."); return; }
 
@@ -180,9 +180,13 @@ const useCleaningApi = ({
       url = `${BASE_URL}/data-cleaning/update-date-format`;
     } else {
       const endpointMap = {
-        date: "date", int: "int", float: "float",
-        categorical: "categorical", boolean: "boolean",
-      };
+  date: "date",
+  int: "numeric",      // map int → numeric
+  float: "numeric",    // map float → numeric
+  categorical: "categorical",
+  boolean: "boolean",
+};
+url = `${BASE_URL}/data-cleaning/${endpointMap[selectedType]}`;
       url = `${BASE_URL}/data-cleaning/${endpointMap[selectedType]}`;
     }
 

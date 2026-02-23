@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
+import { Link } from 'react-router-dom';
 import AudienceCard from './AudienceCard';
 import studentsImg from '../../assets/images/students.png';
 import dataAnalystImg from '../../assets/images/data-analysis.png';
@@ -58,7 +59,7 @@ const AudienceSection = () => {
           {/* Main Heading */}
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-6">
             <span className="bg-gradient-to-r from-primary via-accent to-secondary bg-clip-text text-transparent">
-              Prepixus
+              NoCodeNexus
             </span>
             <span className="text-gray-900"> is For You</span>
           </h2>
@@ -106,15 +107,21 @@ const AudienceSection = () => {
               Join thousands of users who are already building AI models without code.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button className="group px-8 py-4 bg-white text-primary rounded-xl font-semibold shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2">
+              <Link
+                to="/signup"
+                className="group px-8 py-4 bg-white text-primary rounded-xl font-semibold shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2"
+              >
                 <span>Start Free Trial</span>
                 <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                 </svg>
-              </button>
-              <button className="px-8 py-4 bg-transparent border-2 border-white text-white rounded-xl font-semibold hover:bg-white hover:text-primary transition-all duration-300">
-                Watch Demo
-              </button>
+              </Link>
+              <Link
+                to="/contactUs"
+                className="px-8 py-4 bg-transparent border-2 border-white text-white rounded-xl font-semibold hover:bg-white hover:text-primary transition-all duration-300 flex items-center justify-center"
+              >
+                Help Need?
+              </Link>
             </div>
           </div>
         </div>

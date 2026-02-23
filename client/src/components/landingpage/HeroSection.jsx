@@ -59,11 +59,11 @@ const HeroSection = () => {
             </div>
 
             {/* Main Heading with Gradient Animation */}
-            <h1 className="text-5xl lg:text-6xl xl:text-7xl font-extrabold leading-tight">
+            <h1 className="text-4xl lg:text-5xl xl:text-6xl font-extrabold leading-tight">
               <span className="block text-gray-900 mb-2">Meet the first ever</span>
               <span className="relative inline-block">
                 <span className="bg-gradient-to-r from-primary via-accent to-secondary bg-clip-text text-transparent animate-gradient-x">
-                  Prepixus
+                  NoCodeNexus
                 </span>
                 <svg className="absolute -bottom-2 left-0 w-full" height="12" viewBox="0 0 300 12" fill="none">
                   <path d="M2 10C50 2 100 2 150 10C200 2 250 2 298 10" stroke="url(#gradient)" strokeWidth="3" strokeLinecap="round" className="animate-draw"/>
@@ -101,7 +101,7 @@ const HeroSection = () => {
 
               <button 
                 onClick={() => {
-                  document.getElementById("aboutus")?.scrollIntoView({ behavior: "smooth" });
+                  navigate('/about');
                 }}
                 className="group px-8 py-4 bg-white text-primary border-2 border-primary rounded-xl font-semibold hover:bg-primary hover:text-white transition-all duration-300 shadow-sm hover:shadow-lg"
               >

@@ -16,7 +16,7 @@ const Header = () => {
             alt="logo" 
             className="w-12 h-12 rounded-full ring-2 ring-primary/20 shadow-sm" 
           />
-          <span className="text-xl font-bold text-primary hidden sm:block">Prepixus</span>
+          <span className="text-xl font-bold text-primary hidden sm:block">NoCodeNexus</span>
         </div>
 
         {/* Center: Navigation */}
