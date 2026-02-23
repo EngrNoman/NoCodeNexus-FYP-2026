@@ -96,6 +96,10 @@ def fill_missing(df, col, sub, params):
         df[col] = df[col].fillna(df[col].mode()[0])
     elif sub == "custom":
         df[col] = df[col].fillna(params.get("custom_value"))
+    elif sub == "ffill":
+        df[col] = df[col].fillna(method="ffill")
+    elif sub == "bfill":
+        df[col] = df[col].fillna(method="bfill")
     else:
         raise Exception("Invalid sub_operation for fill_missing")
     return df

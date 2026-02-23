@@ -48,16 +48,14 @@ def handle_date_formatting(df, col, sub_operation, params):
 
 # -------------------------
 # MISSING DATE HANDLING
-# -------------------------
 def handle_missing(df, col, sub_operation, params):
     """
     Strictly apply missing handling only on datetime columns.
+    Auto-convert column to datetime first.
     """
-    # ✅ Strict check: must be datetime type
-    if not pd.api.types.is_datetime64_any_dtype(df[col]):
-        return df, f"Column '{col}' is not a date column. Only datetime columns are allowed."
-
-    temp = pd.to_datetime(df[col], errors="coerce")
+    # 1️⃣ Force convert to datetime
+    temp = pd.to_datetime(df[col], errors="coerce", infer_datetime_format=True, dayfirst=True)
+    
     if temp.notna().sum() == 0:
         return df, f"Column '{col}' has no valid date values"
 
@@ -78,7 +76,7 @@ def handle_missing(df, col, sub_operation, params):
         elif sub_operation == "fill_custom":
             custom_date_str = params.get("custom_date")
             custom_date = pd.to_datetime(custom_date_str, errors="coerce")
-            if custom_date is pd.NaT:
+            if pd.isna(custom_date):
                 return df, f"Invalid custom date provided: {custom_date_str}"
             df[col] = temp.fillna(custom_date)
         elif sub_operation == "add_missing_flag":
@@ -91,9 +89,7 @@ def handle_missing(df, col, sub_operation, params):
         return df, f"Error applying operation '{sub_operation}': {str(e)}"
 
     return df, None
-
-
-# -------------------------
+#------------------------
 # MAIN EXECUTION
 # -------------------------
 def main():

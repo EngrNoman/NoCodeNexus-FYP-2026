@@ -15,6 +15,8 @@ def load_file(file_path):
 def apply_operation(df, operation):
     if operation == "drop_duplicates":
         df = df.drop_duplicates()
+    elif operation == "remove_null":
+        df = df.dropna()  # drops all rows where any column is null
     elif operation == "remove_constant_columns":
         df = df.loc[:, df.nunique() > 1]
     elif operation == "strip_text":
@@ -54,9 +56,15 @@ if __name__ == "__main__":
     try:
         df = load_file(file_path)
         df_cleaned = apply_operation(df, operation)
-        output_file = os.path.splitext(file_path)[0] + f"_{operation}.csv"
-        df_cleaned.to_csv(output_file, index=False)
-        result = {"success": True, "message": f"Operation '{operation}' applied successfully.", "file": output_file}
+
+        # Overwrite the original file instead of creating a new one
+        ext = os.path.splitext(file_path)[1].lower()
+        if ext == ".csv":
+            df_cleaned.to_csv(file_path, index=False)
+        elif ext in [".xls", ".xlsx"]:
+            df_cleaned.to_excel(file_path, index=False)
+
+        result = {"success": True, "message": f"Operation '{operation}' applied successfully to the original file.", "file": file_path}
     except Exception as e:
         result = {"success": False, "error": str(e)}
 

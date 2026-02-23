@@ -175,13 +175,11 @@ except Exception as e:
 # -----------------------------
 # SAVE FILE
 # -----------------------------
+# -----------------------------
+# SAVE FILE (overwrite original)
+# -----------------------------
 try:
-    output_file = os.path.join(
-        os.path.dirname(file_path),
-        "cleaned_" + os.path.basename(file_path)
-    )
-
-    df.to_csv(output_file, index=False)
+    df.to_csv(file_path, index=False)  # Original file overwrite
 
 except Exception as e:
     print(json.dumps({
@@ -193,9 +191,10 @@ except Exception as e:
 # -----------------------------
 # SUCCESS RESPONSE
 # -----------------------------
+# -----------------------------
 print(json.dumps({
     "success": True,
     "message": f"{operation} -> {sub} applied successfully on numeric column '{column}'",
-    "output_file": output_file,
+    "output_file": file_path,  # Original file path
     "rows_after_cleaning": len(df)
 }))
