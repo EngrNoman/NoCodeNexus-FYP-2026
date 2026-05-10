@@ -4,31 +4,31 @@ export const operationsByType = {
   date: {
     date_formatting: [
       "YYYY-MM-DD", "DD-MM-YYYY", "MM-DD-YYYY",
-      "DD/MM/YYYY", "MM/DD/YYYY", "YYYY/MM/DD", "Month DD, YYYY",
+      "DD/MM/YYYY", "MM/DD/YYYY", "YYYY/MM/DD",
     ],
     missing_handling: [
-      "forward_fill", "backward_fill", "fill_median",
+      "ffill", "bfill", "fill_median",
       "fill_mean", "fill_mode", "fill_custom",
     ],
     invalid_fixing: ["replace_nat", "replace_custom", "replace_previous_valid"],
     remove_duplicates: [],
   },
   int: {
-    fill_missing: ["mean", "median", "mode", "forward_fill", "backward_fill", "custom"],
+    fill_missing: ["mean", "median", "mode", "ffill", "bfill", "custom"],
     remove_outliers: ["remove_rows", "replace_median", "replace_mean", "replace_custom"],
     fix_invalid: ["neg_to_zero", "replace_custom", "remove_rows"],
     round: ["integer"],
     remove_duplicates: [],
   },
   float: {
-    fill_missing: ["mean", "median", "mode", "forward_fill", "backward_fill", "custom"],
+    fill_missing: ["mean", "median", "mode", "ffill", "bfill", "custom"],
     remove_outliers: ["remove_rows", "replace_median", "replace_mean", "replace_custom"],
     fix_invalid: ["neg_to_zero", "replace_custom", "remove_rows"],
     round: ["decimals"],
     remove_duplicates: [],
   },
   categorical: {
-    fill_missing: ["mode", "forward_fill", "backward_fill", "custom"],
+    fill_missing: ["mode", "ffill", "bfill", "custom"],
     standardize_text: ["lowercase", "uppercase", "title_case", "trim", "replace_typos"],
     fix_invalid: ["replace_with_unknown", "remove_rows", "replace_custom"],
     remove_duplicates: [],
@@ -43,14 +43,11 @@ export const operationsByType = {
 
 export const WHOLE_TABLE_OPS = [
   "drop_duplicates",
-  "remove_constant_columns",
-  "strip_text",
-  "rename_columns",
-  "data_type_conversion",
+  "remove_null",
 ];
 
 export const labelForType = (type) => {
-  const labels = { int: "Integer", float: "Float", categorical: "Categorical", boolean: "Boolean", date: "Date" };
+  const labels = { int: "Integer", float: "Float", categorical: "String", boolean: "Boolean", date: "Date" };
   return labels[type] || type;
 };
 

@@ -30,7 +30,6 @@ const DataTypeSidebar = ({
     categorical: {
       fill_missing: ["mode", "custom"],
       standardize_text: ["lowercase", "trim", "replace_typos"],
-      fix_invalid: ["replace_with_unknown", "remove_rows"],
       remove_duplicates: [],
     },
     boolean: {
@@ -43,10 +42,7 @@ const DataTypeSidebar = ({
   // Whole table operations
   const wholeTableOperations = [
     "drop_duplicates",
-    "remove_constant_columns",
-    "strip_text",
-    "rename_columns",
-    "data_type_conversion"
+    "remove_null"
   ];
 
   const visibleOps = selectedType ? operationsByType[selectedType] : {};

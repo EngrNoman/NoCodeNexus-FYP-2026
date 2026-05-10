@@ -54,6 +54,16 @@ const resolveResponse = (resData) => {
   return { status, successColumns, failedColumns, message };
 };
 
+// ─── Dtype mapping ────────────────────────────────────────────────
+// "categorical" is replaced by "str" as the actual dtype value sent to the API
+const DTYPE_VALUE_MAP = {
+  categorical: "str",   // ⭐ send "str" instead of "categorical"
+  int:         "int",
+  float:       "float",
+  boolean:     "boolean",
+  date:        "date",
+};
+
 // ─── Hook ────────────────────────────────────────────────────────
 const useCleaningApi = ({
   fileId,
@@ -93,14 +103,30 @@ const useCleaningApi = ({
   };
 
   // ── Update Dtype ───
-  const handleUpdateDtype = async () => {
+  const handleUpdateDtype = async (nullFillValue = null) => {
     if (!fileId || !selectedType) return;
     try {
-      const columnTypes = selectedColumn
-        ? [{ column: selectedColumn, dtype: selectedType }]
-        : Object.keys(tableData[0] || {}).map((col) => ({ column: col, dtype: selectedType }));
+      // ⭐ Map selectedType to actual API dtype value
+      const resolvedDtype = DTYPE_VALUE_MAP[selectedType] ?? selectedType;
 
+      const columnTypes = selectedColumn
+        ? [{ column: selectedColumn, dtype: resolvedDtype }]
+        : Object.keys(tableData[0] || {}).map((col) => ({
+            column: col,
+            dtype: resolvedDtype,
+          }));
+
+      // ⭐ If converting to int and a null fill value is provided, attach it
+      // This handles float → int conversion where nulls must be filled first
       const body = { file_id: fileId, column_types: columnTypes };
+      if (
+        (selectedType === "int") &&
+        nullFillValue !== null &&
+        nullFillValue !== ""
+      ) {
+        body.null_fill_value = nullFillValue; // e.g. 0, or whatever user provides
+      }
+
       console.log("📤 handleUpdateDtype →", body);
 
       const res = await axios.post(`${BASE_URL}/data-cleaning/update-dtype`, body, {
@@ -113,7 +139,6 @@ const useCleaningApi = ({
 
       if (status === "partial_failure" || failedColumns.length > 0) {
         failedColumns.forEach((failObj) => {
-          // failObj = { round_number: "Cannot convert column 'round_number' to Number..." }
           const col = Object.keys(failObj)[0];
           const errMsg = failObj[col];
           console.log("🔴 failObj →", failObj, "| col →", col, "| errMsg →", errMsg);
@@ -180,13 +205,13 @@ const useCleaningApi = ({
       url = `${BASE_URL}/data-cleaning/update-date-format`;
     } else {
       const endpointMap = {
-  date: "date",
-  int: "numeric",      // map int → numeric
-  float: "numeric",    // map float → numeric
-  categorical: "categorical",
-  boolean: "boolean",
-};
-url = `${BASE_URL}/data-cleaning/${endpointMap[selectedType]}`;
+        date:        "date",
+        int:         "numeric",
+        float:       "numeric",
+        categorical: "categorical",
+        boolean:     "boolean",
+        str:         "categorical",   // ⭐ str also routes to categorical endpoint
+      };
       url = `${BASE_URL}/data-cleaning/${endpointMap[selectedType]}`;
     }
 
@@ -206,8 +231,17 @@ url = `${BASE_URL}/data-cleaning/${endpointMap[selectedType]}`;
 
     const body =
       payload.operation === "date_formatting"
-        ? { file_id: fileId, column_types: [{ column: selectedColumn, format: payload.sub_operation }] }
-        : { file_id: fileId, column_name: selectedColumn, operation: payload.operation, sub_operation: payload.sub_operation, params };
+        ? {
+            file_id: fileId,
+            column_types: [{ column: selectedColumn, format: payload.sub_operation }],
+          }
+        : {
+            file_id: fileId,
+            column_name: selectedColumn,
+            operation: payload.operation,
+            sub_operation: payload.sub_operation,
+            params,
+          };
 
     console.log("📤 handleApplyOperation →", body);
 
@@ -231,7 +265,9 @@ url = `${BASE_URL}/data-cleaning/${endpointMap[selectedType]}`;
           toastError(typeof errMsg === "string" ? errMsg : message || "Operation failed");
         });
         successColumns.forEach((s) => {
-          const msg = s.applied_format ? `${s.column} → ${s.applied_format}` : `${s.column} applied`;
+          const msg = s.applied_format
+            ? `${s.column} → ${s.applied_format}`
+            : `${s.column} applied`;
           toastSuccess(msg);
         });
       } else {
