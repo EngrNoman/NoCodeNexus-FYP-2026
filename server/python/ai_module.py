@@ -41,6 +41,7 @@ class GeminiClient:
         }
 
         response = requests.post(self.endpoint, headers=headers, json=data)
+        # print(response)
 
         if response.status_code != 200:
             raise Exception(f"Gemini API Error: {response.status_code} | {response.text}")
