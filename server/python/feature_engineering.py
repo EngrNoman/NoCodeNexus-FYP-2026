@@ -225,7 +225,12 @@ def main():
     summary = {
         "rows": len(df_for_json),
         "columns": df_for_json.columns.tolist(),
-        "sample_data": df_for_json.head(5).to_dict(orient="records")
+        "sample_data": (
+            df_for_json
+            .head(5)
+            .replace({np.nan: None})
+            .to_dict(orient="records")
+        )
     }
 
     print(json.dumps({
